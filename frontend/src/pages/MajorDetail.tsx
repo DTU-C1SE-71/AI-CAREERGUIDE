@@ -8,6 +8,7 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { Link, useLocation, useParams } from "react-router"
+import { AIDisclaimerNote } from "../components/common/AIDisclaimerNote"
 import { Card } from "../components/common/Card"
 import { PageContainer } from "../components/layout/PageContainer"
 import { ExplanationBox } from "../components/xai/ExplanationBox"
@@ -57,7 +58,7 @@ interface AIExplanationApiPayload {
   is_ai_generated?: boolean
 }
 
-interface SavedRoadmapItem {
+interface SavedMajorItem {
   code: string
   label: string
   status: "TARGET" | "REACH" | "UNKNOWN"
@@ -100,8 +101,8 @@ export function MajorDetail() {
   const [aiExplanationText, setAiExplanationText] = useState<string | null>(
     null,
   )
-  const [savedList, setSavedList] = useState<SavedRoadmapItem[]>(() =>
-    readStorage<SavedRoadmapItem[]>("career-guide:saved-roadmaps", []),
+  const [savedList, setSavedList] = useState<SavedMajorItem[]>(() =>
+    readStorage<SavedMajorItem[]>("career-guide:saved-majors", []),
   )
 
   useEffect(() => {
@@ -326,7 +327,7 @@ export function MajorDetail() {
   const isSaved = savedList.some((item) => item.code === major.code)
 
   const toggleSaveMajor = () => {
-    const next: SavedRoadmapItem[] = isSaved
+    const next: SavedMajorItem[] = isSaved
       ? savedList.filter((item) => item.code !== major.code)
       : [
           ...savedList,
@@ -337,8 +338,8 @@ export function MajorDetail() {
           },
         ]
     setSavedList(next)
-    writeStorage("career-guide:saved-roadmaps", next)
-    window.dispatchEvent(new Event("saved-roadmaps-updated"))
+    writeStorage("career-guide:saved-majors", next)
+    window.dispatchEvent(new Event("saved-majors-updated"))
   }
 
   const taxonomyBlocks =
@@ -491,7 +492,7 @@ export function MajorDetail() {
             <ExplanationBox
               content={
                 !hasCompleteAssessment
-                  ? "Chưa đủ dữ liệu trắc nghiệm để phân tích mức độ phù hợp với ngành này. Hãy hoàn thành đủ 3 phần trắc nghiệm (30 câu Sở thích, 8 câu Tư duy và ít nhất 1 tổ hợp 3 môn hợp lệ) để mở khóa chức năng phân tích."
+                  ? "Chưa đủ dữ liệu trắc nghiệm để phân tích mức độ phù hợp với ngành này. Hãy hoàn thành đủ 3 phần trắc nghiệm (30 câu Sở thích, 10 câu Tư duy và ít nhất 1 tổ hợp 3 môn hợp lệ) để mở khóa chức năng phân tích."
                   : aiExplanationText ||
                     (hasEvaluation
                       ? major.explanation
@@ -507,6 +508,8 @@ export function MajorDetail() {
             {skillCardVisible && (
               <SkillAnalysisCard data={skillAnalysis} loading={skillLoading} />
             )}
+
+            <AIDisclaimerNote variant="recommendation" />
           </div>
 
           {/* Sticky Career/Curriculum Info Cards (4 cols on xl, 5 cols on lg) */}

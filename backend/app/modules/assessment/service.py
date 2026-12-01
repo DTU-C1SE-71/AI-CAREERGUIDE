@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 def build_response_from_raw_json(raw_data: dict, set_id: Optional[uuid.UUID] = None) -> AssessmentQuestionSetResponse:
-    """Builds a standardized Pydantic response directly from the v1.8 specification."""
+    """Builds a standardized Pydantic response directly from the PA3-10 v2.0 specification."""
     cfg = raw_data.get("config", {})
     config_obj = AssessmentQuestionSetConfig(
         xp_per_question=cfg.get("xp_per_question", 25),
@@ -217,7 +217,7 @@ async def process_assessment_submission(
     100% Deterministic Mathematical Scoring Engine (FR02, NFR04):
     1. Normalizes RIASEC items (30 items, 5 per dimension):
        Raw Sum in range [5, 25] -> Normalized score in [0.0, 1.0] via formula: (sum - 5) / 20.
-    2. Maps 8 Cognitive Preference choices to trait codes.
+    2. Maps Cognitive Preference choices (10 items in PA3-10 v2.0; 8 items in legacy v1.8) to trait codes.
     3. Identifies dominant traits.
     4. Persists submission into database if available.
     """

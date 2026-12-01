@@ -9,13 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.config import settings
-from app.models.roadmap import MajorRoadmap
 from app.models.taxonomy import Major
 from app.models.vector import KnowledgeEmbedding
 from app.schemas.rag import (
-    GuidancePersonalizationRequest,
-    GuidancePersonalizationResponse,
-    PersonalizedScheduleTask,
     SemanticSearchRequest,
     ChunkSearchResult,
     AIExplanationRequest,
@@ -25,12 +21,11 @@ from app.schemas.rag import (
     AIChatResponse,
 )
 from app.services.recommender.engine import RIASEC_NAMES_VI, RIASEC_DIMENSIONS, calculate_riasec_cosine_similarity
-from app.services.gap_roadmap_engine.gap_engine import (
+from app.services.recommender.gap_engine import (
     infer_mastered_skills_from_diagnostic_tests,
-    infer_mastered_skills_from_grades
+    infer_mastered_skills_from_grades,
 )
 from app.services.llamaindex_rag_orchestrator.hitl_governance import get_text_embedding
-from app.services.gap_roadmap_engine.service import generate_static_fallback_roadmap
 
 logger = logging.getLogger(__name__)
 
@@ -58,139 +53,6 @@ def sanitize_pii(text: str) -> str:
     # Sanitize school names
     text = re.sub(r'(?i)(trường thpt|học sinh trường|học trường)\s+([A-ZÀ-Ỹa-zà-ỹ0-9\s]+)', r'trường [REDACTED_SCHOOL]', text)
     return text
-
-
-def build_fallback_personalized_schedule(
-    major_code: str,
-    major_name: str,
-    missing_skills: List[str],
-    weekly_hours: int,
-    milestones: List[Dict[str, Any]]
-) -> List[PersonalizedScheduleTask]:
-    """
-    Deterministic rule-based schedule generator used when AI API times out (> 8s)
-    or for majors awaiting full curation (NFR01, NFR05).
-    """
-    tasks: List[PersonalizedScheduleTask] = []
-    effective_milestones = milestones if milestones else generate_static_fallback_roadmap(major_code, major_name)["milestones"]
-    
-    for idx, milestone in enumerate(effective_milestones[:4], start=1):
-        focus = missing_skills[idx - 1] if idx - 1 < len(missing_skills) else "Kiến thức nền tảng & kỹ năng cốt lõi"
-        actions = milestone.get("actions", ["Đọc tài liệu chuyên ngành", "Thực hành bài tập đánh giá năng lực"])
-        tasks.append(PersonalizedScheduleTask(
-            week_number=idx,
-            focus_skill=focus,
-            tasks=[f"[Trọng tâm {focus}] {action}" for action in actions],
-            recommended_reading=milestone.get("title", f"Chuyên đề học tập tuần {idx}"),
-            estimated_hours=weekly_hours
-        ))
-    return tasks
-
-
-async def call_llm_for_personalization(*args, **kwargs):
-    """Retired: free-form provider prose cannot cross the guidance boundary."""
-    raise RuntimeError("Use deterministic personalize_guidance with server-owned evidence")
-
-
-async def personalize_guidance(
-    db: AsyncSession,
-    payload: GuidancePersonalizationRequest
-) -> GuidancePersonalizationResponse:
-    """Build a bounded study plan from the canonical roadmap and measured gap data.
-
-    The request's ``missing_skills`` field is legacy display input and is deliberately
-    ignored.  A client must not be able to manufacture a competency gap or inject
-    instructions into a study plan; gaps come from the server-owned assessment and
-    catalog records.
-    """
-    from app.services.gap_roadmap_engine.service import (
-        get_cached_major_roadmap,
-        get_student_major_skill_gaps,
-    )
-
-    from app.services.llamaindex_rag_orchestrator.guidance_boundary import plain
-    roadmap = await get_cached_major_roadmap(db, payload.major_code)
-    data = roadmap.roadmap_data.model_dump() if hasattr(roadmap.roadmap_data, "model_dump") else dict(roadmap.roadmap_data)
-    milestones = data.get("milestones") or []
-    source_title = str(data.get("source_title") or "nguồn chuẩn hóa của hệ thống")
-
-    # Only names returned by the gap engine may become a personalized focus.
-    try:
-        gap = await get_student_major_skill_gaps(db, payload.user_id, payload.major_code)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.warning("Could not load measured skill gaps for %s: %s", payload.major_code, type(exc).__name__)
-        raise HTTPException(503, "Chưa đọc được dữ liệu kỹ năng; vui lòng thử lại.") from exc
-
-    focus_skills: List[str] = []
-    for key in ("missing_prerequisites", "missing_target_skills"):
-        for item in (gap.get(key) or []):
-            if isinstance(item, dict):
-                value = item.get("name") or item.get("skill_name") or item.get("title")
-            else:
-                value = item
-            if isinstance(value, str) and value.strip() and value.strip() not in focus_skills:
-                focus_skills.append(value.strip()[:120])
-    # A generic server-owned label is preferable to claiming an unmeasured gap.
-    if not focus_skills:
-        focus_skills = ["Kiến thức nền tảng và kỹ năng cốt lõi của ngành"]
-
-    # Each schedule entry is one week with the requested total weekly budget.
-    weekly = max(2, min(int(payload.weekly_hours_available), 40))
-    per_week = weekly
-    schedule: List[PersonalizedScheduleTask] = []
-    for idx, milestone in enumerate(milestones[:4], start=1):
-        if not isinstance(milestone, dict):
-            milestone = {}
-        focus = focus_skills[(idx - 1) % len(focus_skills)]
-        title = plain(milestone.get("title") or f"Chủ đề nền tảng tuần {idx}", 160)
-        actions = milestone.get("actions") or milestone.get("learning_objectives") or []
-        trusted_actions = [plain(x, 180) for x in actions if isinstance(x, str) and plain(x, 180)]
-        if not trusted_actions:
-            trusted_actions = ["Đọc nội dung nền tảng", "Làm bài tập nhỏ và tự đánh giá kết quả"]
-        schedule.append(PersonalizedScheduleTask(
-            week_number=idx,
-            focus_skill=focus,
-            tasks=trusted_actions[:3],
-            recommended_reading=title,
-            estimated_hours=per_week,
-        ))
-    if not schedule:
-        schedule = build_fallback_personalized_schedule(
-            payload.major_code, str(data.get("title") or payload.major_code), focus_skills, weekly, []
-        )
-        schedule = [task.model_copy(update={"estimated_hours": per_week}) for task in schedule[:4]]
-
-    # Khi tài liệu có ít hơn bốn chủ đề, tuần còn lại dành cho ôn tập chủ đề
-    # đã có; đây là quy tắc lập lịch, không tuyên bố thêm nội dung học thuật.
-    while len(schedule) < 4:
-        previous = schedule[-1]
-        schedule.append(PersonalizedScheduleTask(
-            week_number=len(schedule) + 1, focus_skill=previous.focus_skill,
-            tasks=[f"Ôn lại nội dung: {previous.recommended_reading}", "Tự đánh giá phần đã học và ghi lại câu hỏi cần trao đổi với cố vấn."],
-            recommended_reading=previous.recommended_reading, estimated_hours=weekly,
-        ))
-
-    major_title = str(getattr(roadmap, "title", None) or data.get("title") or f"ngành {payload.major_code}")
-    status_text = gap.get("readiness_summary") if isinstance(gap, dict) else None
-    status_text = plain(status_text, 260) if isinstance(status_text, str) else ""
-    summary = (
-        f"Lộ trình 4 tuần cho {major_title}, phân bổ tối đa {weekly} giờ mỗi tuần "
-        f"theo dữ liệu khoảng trống kỹ năng đã ghi nhận."
-    )
-    if status_text:
-        summary += f" Mức sẵn sàng tham khảo: {status_text}."
-    if roadmap.is_fallback:
-        summary += " Đây là mẫu khám phá cần đối chiếu với chương trình của trường; chưa phải cam kết đầu ra."
-    else:
-        summary += f" Nguồn lộ trình: {plain(source_title, 160)}."
-    return GuidancePersonalizationResponse(
-        major_code=payload.major_code,
-        personalization_summary=summary[:4000],
-        schedule=schedule,
-        is_fallback=bool(roadmap.is_fallback),
-    )
 
 
 async def semantic_search_chunks(

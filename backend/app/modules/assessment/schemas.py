@@ -82,7 +82,7 @@ class AssessmentSubmissionRequest(BaseModel):
         ...,
         description="Dictionary mapping question code (e.g. 'R1') to Likert scale value (1 to 5)"
     )
-    # Map of question codes (e.g. 'COG_1' or 'learning_style') to option key ('A', 'B', 'C', 'D')
+    # Map of question codes (e.g. 'COG_V2_1' or 'learning_style') to option key ('A', 'B', 'C', 'D')
     cognitive_answers: Dict[str, str] = Field(
         ...,
         description="Dictionary mapping cognitive question code or dimension to chosen option key ('A'|'B'|'C'|'D')"
@@ -105,14 +105,14 @@ class AssessmentSubmissionResponse(BaseModel):
         description="Raw point totals for R, I, A, S, E, C (5 to 25 scale)"
     )
     cognitive_traits: Dict[str, str] = Field(
-        description="8 identified cognitive preference trait codes"
+        description="Identified cognitive preference trait codes (10 items in PA3-10 v2.0; 8 items in legacy v1.8)"
     )
     dominant_traits: List[str] = Field(
         description="Top 2-3 dominant vocational interest traits"
     )
     interest_evidence: Dict[str, Any] = Field(default_factory=dict)
     cognitive_evidence: Dict[str, Any] = Field(default_factory=dict)
-    xp_earned: int = Field(default=1150)
+    xp_earned: int = Field(default=1200)
     summary: str
     completed_at: datetime
     changed: bool = Field(default=True, description="True nếu hồ sơ có thay đổi so với bản đã lưu")

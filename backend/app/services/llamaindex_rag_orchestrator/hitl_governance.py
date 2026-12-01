@@ -18,7 +18,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.ai_runtime import ConfigSnapshot
 from app.models.staging import StagingRecord, StagingStreamType, StagingStatus
-from app.models.roadmap import MajorRoadmap
 from app.models.vector import KnowledgeEmbedding
 from app.models.identity import User, UserRole
 from app.models.taxonomy import Major, SubjectBlock, MajorSubjectBlock
@@ -274,13 +273,6 @@ async def review_and_publish_staging_record(db: AsyncSession, record_id: uuid.UU
                         await db.execute(delete(MajorSubjectBlock).where(MajorSubjectBlock.major_id == major.id))
                         db.add_all([MajorSubjectBlock(major_id=major.id, subject_block_id=block.id) for block in blocks])
                 else:
-                    cached = (await db.execute(select(MajorRoadmap).where(MajorRoadmap.major_code == record.major_code).with_for_update())).scalar_one_or_none()
-                    if cached is None:
-                        cached = MajorRoadmap(major_code=record.major_code, title=payload["major_title"], version="1.0-approved", roadmap_data=payload, is_fallback=False)
-                        db.add(cached)
-                    else:
-                        cached.title, cached.roadmap_data, cached.is_fallback = payload["major_title"], payload, False
-                        cached.version, cached.updated_at = "1.0-approved", now
                     await db.execute(delete(KnowledgeEmbedding).where(KnowledgeEmbedding.major_code == record.major_code,
                         KnowledgeEmbedding.metadata_payload["chunk_type"].as_string().in_(["overview", "milestone", "reference_materials"])))
                     for text_value, metadata, vector, revision in embedded:

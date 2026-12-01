@@ -15,13 +15,11 @@ export const APP_ROUTES = {
   HOME: "/",
   ASSESSMENT: "/assessment",
   DASHBOARD: "/dashboard",
-  ROADMAP: "/roadmap",
   LOGIN: "/login",
   ADMIN: "/admin",
 } as const
 
 export const MOET_REGULATIONS = {
-  CIRCULAR_TT09: "Thông tư 09/2022/TT-BGDĐT",
   CIRCULAR_TT74: "Thông tư 74/2026/TT-BGDĐT",
   DATA_LAW: "Luật Dữ liệu số 91/2025/QH15",
 } as const

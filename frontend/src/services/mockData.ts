@@ -1,5 +1,4 @@
 import type { FunnelRecommendationData, Major } from "../types/major"
-import type { RoadmapWeek } from "../types/roadmap"
 
 export interface RiasecRadarPoint {
   key: string
@@ -126,62 +125,3 @@ export const defaultFunnelData: FunnelRecommendationData = {
   ],
   all_majors: majors,
 }
-
-export const roadmap: RoadmapWeek[] = [
-  {
-    id: "week-1",
-    week: 1,
-    eyebrow: "Nền tảng",
-    title: "Khái niệm cốt lõi",
-    description: "Hiểu bức tranh ngành và xây nền tư duy.",
-    content:
-      "## Mục tiêu tuần 1\nNắm các khái niệm nền tảng, thuật ngữ và vai trò nghề nghiệp.\n\n### Tài liệu\n- Tổng quan ngành học\n- Video nhập môn 45 phút\n- Bản đồ nghề nghiệp sau tốt nghiệp",
-    tasks: [
-      "Đọc tổng quan ngành",
-      "Hoàn thành video nhập môn",
-      "Ghi lại 5 câu hỏi",
-    ],
-  },
-  {
-    id: "week-2",
-    week: 2,
-    eyebrow: "Thực hành",
-    title: "Công cụ & phương pháp",
-    description: "Làm quen công cụ được dùng trong môi trường thật.",
-    content:
-      "## Mục tiêu tuần 2\nBiết cách dùng công cụ để giải một bài toán nhỏ.\n\n- Thiết lập môi trường\n- Thực hành có hướng dẫn\n- Tự đánh giá cuối buổi",
-    tasks: [
-      "Thiết lập công cụ",
-      "Làm 3 bài thực hành",
-      "Tổng kết lỗi thường gặp",
-    ],
-  },
-  {
-    id: "week-3",
-    week: 3,
-    eyebrow: "Dự án",
-    title: "Tình huống thực tế",
-    description: "Áp dụng kiến thức đã học vào một bài tập nhỏ.",
-    content:
-      "## Mục tiêu tuần 3\nHoàn thành một sản phẩm nhỏ có thể đưa vào hồ sơ năng lực.\n\n- Chọn đề bài phù hợp\n- Triển khai theo từng bước\n- Nhận phản hồi và chỉnh sửa",
-    tasks: [
-      "Chọn 1 trong 3 đề bài",
-      "Lên dàn ý giải pháp",
-      "Hoàn thành bản thử nghiệm",
-    ],
-  },
-  {
-    id: "week-4",
-    week: 4,
-    eyebrow: "Đánh giá",
-    title: "Tự phản hồi & bước tiếp",
-    description: "Nhìn lại trải nghiệm để đưa ra quyết định có cơ sở.",
-    content:
-      "## Mục tiêu tuần 4\nĐánh giá mức độ yêu thích và năng lực thật sự sau 4 tuần.\n\n- So sánh kỳ vọng với thực tế\n- Trao đổi với cố vấn\n- Quyết định đặt nguyện vọng",
-    tasks: [
-      "Viết báo cáo tự đánh giá",
-      "Đặt lịch trò chuyện với cố vấn",
-      "Xác định thứ tự nguyện vọng",
-    ],
-  },
-]

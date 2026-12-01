@@ -16,8 +16,6 @@ from app.schemas.staging import (
     StagingRecordResponse,
 )
 from app.schemas.rag import (
-    GuidancePersonalizationRequest,
-    GuidancePersonalizationResponse,
     SemanticSearchRequest,
     ChunkSearchResult,
     AIExplanationRequest,
@@ -101,9 +99,7 @@ async def review_staged_document(
 ):
     """
     Human-in-the-Loop review decision.
-    Upon APPROVAL:
-    1. Automatically publishes roadmap JSONB to the reusable major_roadmaps cache (is_fallback = False).
-    2. Chunks and inserts 1536-dim vector embeddings into knowledge_embeddings (pgvector).
+    Upon APPROVAL: chunks and inserts 1536-dim vector embeddings into knowledge_embeddings (pgvector).
     """
     return await service.review_staging_record(db, record_id, current_user, review_data)
 
@@ -119,18 +115,6 @@ async def search_knowledge_chunks(
     Filtered by major_code and/or skill_id.
     """
     return await service.semantic_search_chunks(db, request)
-
-
-@router.post("/guidance-personalize", response_model=GuidancePersonalizationResponse)
-async def personalize_study_guidance(
-    payload: GuidancePersonalizationRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Build an owned, deterministic study plan with explicit source provenance."""
-    if payload.user_id != current_user.id:
-        raise HTTPException(403, "Chỉ được lập kế hoạch cho tài khoản đang đăng nhập.")
-    return await service.personalize_guidance(db, payload)
 
 @router.post("/explain-recommendation", response_model=AIExplanationResponse)
 async def explain_major_recommendation(

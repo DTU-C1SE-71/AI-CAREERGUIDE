@@ -31,17 +31,16 @@ SYSTEM_HELP_GUIDE = """
 - Thanh menu bên trái (Sidebar):
   + **Tổng quan**: Xem tóm tắt trạng thái hồ sơ và truy cập nhanh các chức năng chính.
   + **Trắc nghiệm**: Thực hiện bài đánh giá hướng nghiệp gồm 4 bước:
-    1. **1. Sở thích**: 30 câu hỏi sở thích Holland (RIASEC) gắn với trải nghiệm học đường.
-    2. **2. Tư duy**: 8 câu hỏi về phong cách nhận thức & thói quen học tập.
-    3. **3. Điểm số**: Nhập điểm các môn học để đối chiếu tổ hợp xét tuyển.
-    4. **4. Nguyện vọng**: Nhập nghề nghiệp mong muốn (tùy chọn).
+    1. **Sở thích**: 30 câu hỏi sở thích Holland (RIASEC) gắn với trải nghiệm học đường.
+    2. **Tư duy**: 10 tình huống về phong cách nhận thức & thói quen học tập (PA3-10 v2.0).
+    3. **Điểm số**: Nhập điểm các môn học để đối chiếu tổ hợp xét tuyển.
+    4. **Nguyện vọng**: Nhập nghề nghiệp mong muốn (tùy chọn).
     * Hỗ trợ xem dạng **Thẻ**, **Danh sách**, **Radar**; bấm **Hoàn tất** ở bước cuối để lưu kết quả. Nút **Quay lại** ở góc trên bên trái dùng để về cổng chọn làm bài mới hoặc xem lại câu trả lời.
   + **Khám phá ngành**: Xem kết quả đề xuất ngành học cá nhân hóa theo 2 chế độ:
     * **Thuật toán đề xuất** (mặc định, tức thì, không dùng AI): Hiển thị biểu đồ Radar RIASEC, Top 3 nhóm sở thích, tổ hợp môn tốt nhất (Z-Score) và Phễu 2 tầng (**Lĩnh vực để tìm hiểu** và **Ngành đào tạo đề xuất**).
     * **Đề xuất ngành có AI** (bấm để mở khi muốn phân tích sâu): AI đối chiếu nguyện vọng, phân tích điểm mạnh/yếu và kỹ năng cần rèn luyện. Kết quả được lưu trong lịch sử nên mở lại cùng hồ sơ sẽ tải ngay mà không phải chờ lâu.
     * Các nút góc trên bên phải: **Lịch sử** (xem lại các lần làm trước) và **Làm lại** (tạo bài đánh giá mới).
   + **Danh mục ngành**: Tra cứu toàn bộ 435 ngành đào tạo chuẩn Bộ GD&ĐT bằng ô tìm kiếm mã/tên ngành hoặc bộ lọc lĩnh vực; bấm **Xem chi tiết** để xem chương trình học, tổ hợp môn và cơ hội nghề nghiệp.
-  + **Lộ trình 4 tuần**: Xem kế hoạch trải nghiệm, tìm hiểu ngành và ôn tập theo từng tuần.
   + **Trợ lý AI** (trên menu) hoặc nút **Cố vấn AI** (góc dưới bên phải): Mở khung trò chuyện để hỏi về ngành học, kiến thức học tập và cách dùng hệ thống.
 - **Hồ sơ cá nhân** (bấm vào tên/avatar ở góc dưới bên trái menu): Cập nhật **Khối lớp** (Lớp 10, 11, 12), **Giới tính** và thông tin hiển thị. Khi đổi điểm số, khối lớp, giới tính hoặc nguyện vọng, hệ thống sẽ tự cập nhật đề xuất tương ứng.
 - **Đăng nhập / Đăng ký**: Hỗ trợ đăng nhập bằng Email & Mật khẩu hoặc nút **Tiếp tục với tài khoản Google**.
@@ -74,7 +73,7 @@ def build_static_system_help_reply(message: str) -> tuple[str, list[str]]:
             "**AI CareerGuide** là nền tảng hỗ trợ định hướng ngành học và nghề nghiệp cho học sinh THPT Việt Nam với các tính năng chính trên giao diện:\n"
             "- **Trắc nghiệm:** Làm bài đánh giá 4 bước (Sở thích RIASEC, Tư duy, Điểm số, Nguyện vọng).\n"
             "- **Khám phá ngành:** Nhận ngay danh sách ngành phù hợp theo **Thuật toán đề xuất** (tức thì) hoặc mở **Đề xuất ngành có AI** để phân tích sâu điểm mạnh/yếu.\n"
-            "- **Danh mục ngành & Lộ trình 4 tuần:** Tra cứu toàn bộ 435 ngành đào tạo chuẩn Bộ GD&ĐT và xem kế hoạch trải nghiệm theo tuần.\n"
+            "- **Danh mục ngành:** Tra cứu toàn bộ 435 ngành đào tạo chuẩn Bộ GD&ĐT theo Thông tư 74/2026/TT-BGDĐT.\n"
             "- **Trợ lý AI:** Giải đáp chọn ngành, kiến thức học tập và hướng dẫn thao tác trên hệ thống.\n\n"
             "Bạn đang muốn bắt đầu từ tính năng nào?",
             ["Cách làm bài trắc nghiệm hướng nghiệp?", "Cách kiểm tra hồ sơ cá nhân?", "Chế độ Đề xuất ngành có AI dùng để làm gì?"],
@@ -90,7 +89,7 @@ def build_static_system_help_reply(message: str) -> tuple[str, list[str]]:
             ["Cách kiểm tra hồ sơ cá nhân?", "Cách làm bài trắc nghiệm hướng nghiệp?"],
         )
 
-    if re.search(r"\b(trac nghiem|bai test|lam bai|30 cau|38 cau|xem lai cau hoi|lam lai)\b", text):
+    if re.search(r"\b(trac nghiem|bai test|lam bai|30 cau|40 cau|xem lai cau hoi|lam lai)\b", text):
         return (
             "Để làm hoặc xem lại bài đánh giá trên **AI CareerGuide**, bạn thao tác theo các bước sau:\n"
             "- **Bước 1:** Chọn mục **Trắc nghiệm** trên thanh menu bên trái.\n"
@@ -116,14 +115,13 @@ def build_static_system_help_reply(message: str) -> tuple[str, list[str]]:
             "- **Bước 1:** Chọn mục **Danh mục ngành** trên thanh menu bên trái.\n"
             "- **Bước 2:** Nhập tên ngành hoặc mã ngành vào ô tìm kiếm, hoặc chọn nhóm lĩnh vực ở bộ lọc kế bên.\n"
             "- **Bước 3:** Bấm **Xem chi tiết** trên thẻ ngành để xem môn học, tổ hợp xét tuyển và định hướng nghề nghiệp.",
-            ["Cách xem lộ trình 4 tuần cho ngành đã chọn?", "Cách làm bài trắc nghiệm hướng nghiệp?"],
+            ["Làm sao tra cứu 435 ngành đào tạo?", "Cách làm bài trắc nghiệm hướng nghiệp?"],
         )
 
     if re.search(r"\b(lo trinh|4 tuan)\b", text):
         return (
-            "Để xem **Lộ trình 4 tuần** trên **AI CareerGuide**:\n"
-            "- **Bước 1:** Chọn mục **Lộ trình 4 tuần** trên thanh menu bên trái (hoặc bấm **Khám phá chi tiết & lộ trình** từ một ngành đề xuất).\n"
-            "- **Bước 2:** Theo dõi các đầu việc gợi ý theo từng tuần để tìm hiểu ngành và ôn tập đúng trọng tâm.",
+            "Tính năng **Lộ trình học tập cá nhân hóa theo tuần** chưa nằm trong phạm vi phát triển của phiên bản hiện tại (Capstone 1) và dự kiến sẽ được bổ sung trong các phiên bản tương lai.\n"
+            "- Hiện tại bạn có thể vào mục **Khám phá ngành** hoặc **Danh mục ngành** (435 ngành theo Thông tư 74/2026/TT-BGDĐT) để xem phân tích kỹ năng và hỏi trực tiếp **Trợ lý AI Navi** để được định hướng chi tiết.",
             ["Cách làm bài trắc nghiệm hướng nghiệp?", "Xem kết quả đề xuất ngành ở đâu?"],
         )
 
@@ -141,7 +139,7 @@ def build_static_system_help_reply(message: str) -> tuple[str, list[str]]:
         "Mình có thể hướng dẫn bạn thao tác từng bước trên giao diện **AI CareerGuide**. Quy trình cơ bản gồm:\n"
         "- **Bước 1:** Vào mục **Trắc nghiệm** (menu bên trái) để làm 4 bước đánh giá Sở thích, Tư duy, Điểm số và Nguyện vọng.\n"
         "- **Bước 2:** Vào **Khám phá ngành** để xem ngay **Thuật toán đề xuất**, hoặc bấm **Đề xuất ngành có AI** khi muốn phân tích sâu hơn.\n"
-        "- **Bước 3:** Vào **Danh mục ngành** để tra cứu 435 ngành hoặc **Lộ trình 4 tuần** để xem kế hoạch học tập.\n\n"
+        "- **Bước 3:** Vào **Danh mục ngành** để tra cứu 435 ngành hoặc mở **Trợ lý AI Navi** để hỏi đáp sâu hơn.\n\n"
         "Bạn đang ở màn hình nào hoặc cần hướng dẫn cụ thể thao tác nào trên giao diện?",
         ["Cách làm bài trắc nghiệm hướng nghiệp?", "Cách kiểm tra hồ sơ cá nhân?", "Chế độ Đề xuất ngành có AI dùng để làm gì?"],
     )

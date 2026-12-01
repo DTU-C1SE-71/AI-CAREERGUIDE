@@ -22,7 +22,7 @@ router = APIRouter(prefix="/assessments", tags=["Assessment & Questionnaire Engi
     "/active-questions",
     response_model=AssessmentQuestionSetResponse,
     status_code=status.HTTP_200_OK,
-    summary="Tải bộ câu hỏi khảo sát hoạt động (30 RIASEC + 8 Cognitive Preferences)"
+    summary="Tải bộ câu hỏi khảo sát hoạt động (30 RIASEC + 10 Cognitive Preferences)"
 )
 async def get_active_questions(
     response: Response,
@@ -120,7 +120,7 @@ async def delete_my_submission(
 @router.post(
     "/seed",
     status_code=status.HTTP_200_OK,
-    summary="Nạp bộ câu hỏi khảo sát Circular 74/2026/TT-BGDĐT v1.8 vào CSDL PostgreSQL"
+    summary="Nạp bộ câu hỏi khảo sát Circular 74/2026/TT-BGDĐT (PA3-10 v2.0) vào CSDL PostgreSQL"
 )
 async def seed_questions_endpoint(
     current_user: User = Depends(require_admin),

@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
+import { AIDisclaimerNote } from "../components/common/AIDisclaimerNote"
 import { Badge } from "../components/common/Badge"
 import { Button } from "../components/common/Button"
 import { Card } from "../components/common/Card"
@@ -848,6 +849,8 @@ export function Dashboard() {
                 <span>Nguyện vọng với AI</span>
               </button>
             </div>
+
+            <AIDisclaimerNote variant="recommendation" className="mb-5" />
 
             {recommendationMode === "algorithm" ? (
               <>

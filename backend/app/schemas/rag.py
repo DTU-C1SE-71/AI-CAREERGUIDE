@@ -2,7 +2,28 @@ import uuid
 from datetime import datetime
 from typing import List, Optional, Dict, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from app.schemas.roadmap import RoadmapMilestoneSchema, ReferenceMaterialSchema
+
+
+class RoadmapMilestoneSchema(BaseModel):
+    step: int = Field(ge=1, description="Step order in the knowledge module")
+    title: str = Field(min_length=2, max_length=255)
+    description: str
+    duration_weeks: int = Field(default=2, ge=1, le=12)
+    learning_objectives: List[str] = Field(default_factory=list)
+    actions: List[str] = Field(
+        default_factory=list,
+        description="Concrete study tasks, exercises, or mini-projects",
+    )
+
+
+class ReferenceMaterialSchema(BaseModel):
+    title: str
+    author_or_institution: str
+    url: str
+    material_type: str = Field(
+        default="online_course",
+        description="textbook, curriculum, online_course, documentation",
+    )
 
 
 class ExtractedRoadmapPayload(BaseModel):
@@ -47,32 +68,6 @@ class ChunkSearchResult(BaseModel):
     source_url: Optional[str]
     source_page: Optional[str]
     metadata_payload: Dict[str, Any]
-
-
-class GuidancePersonalizationRequest(BaseModel):
-    major_code: str = Field(pattern=r"^[0-9]{7}$")
-    user_id: uuid.UUID
-    missing_skills: List[str] = Field(
-        default_factory=list,
-        max_length=50,
-        description="Legacy hint; authoritative gaps are resolved on the server"
-    )
-    weekly_hours_available: int = Field(default=10, ge=2, le=40)
-
-
-class PersonalizedScheduleTask(BaseModel):
-    week_number: int
-    focus_skill: str
-    tasks: List[str]
-    recommended_reading: str
-    estimated_hours: int
-
-
-class GuidancePersonalizationResponse(BaseModel):
-    major_code: str
-    personalization_summary: str
-    schedule: List[PersonalizedScheduleTask]
-    is_fallback: bool = False
 
 class GuidanceEvidenceRequest(BaseModel):
     """Raw evidence contract shared with evaluation; null/empty explicitly clears data."""

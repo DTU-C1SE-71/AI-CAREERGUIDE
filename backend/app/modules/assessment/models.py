@@ -20,15 +20,15 @@ class AssessmentQuestionSet(Base):
     )
     set_code: Mapped[str] = mapped_column(
         String(50), unique=True, index=True, nullable=False,
-        comment="e.g. RIASEC_COG_V1_8"
+        comment="e.g. RIASEC_COG_V2_10"
     )
     version: Mapped[str] = mapped_column(
-        String(20), default="1.8", nullable=False,
-        comment="Semantic questionnaire version, e.g. 1.8"
+        String(20), default="2.0", nullable=False,
+        comment="Semantic questionnaire version, e.g. 2.0"
     )
     title: Mapped[str] = mapped_column(
         String(255), nullable=False,
-        default="Bộ câu hỏi Đánh giá Sở thích & Thiên hướng Nhận thức chuẩn v1.8"
+        default="Bộ câu hỏi Đánh giá Sở thích & Thiên hướng Nhận thức chuẩn PA3-10 v2.0"
     )
     description: Mapped[Optional[str]] = mapped_column(
         Text, nullable=True,
@@ -68,7 +68,7 @@ class AssessmentQuestionSet(Base):
 
 class AssessmentQuestion(Base):
     """
-    Individual assessment item. Category is either 'RIASEC' (30 items) or 'COGNITIVE' (8 items).
+    Individual assessment item. Category is either 'RIASEC' (30 items) or 'COGNITIVE' (10 items in PA3-10 v2.0; 8 in legacy v1.8).
     """
     __tablename__ = "assessment_questions"
     __table_args__ = (
@@ -86,7 +86,7 @@ class AssessmentQuestion(Base):
     )
     code: Mapped[str] = mapped_column(
         String(20), nullable=False, index=True,
-        comment="Unique identifier within questionnaire set, e.g. R1, I2, COG_1"
+        comment="Unique identifier within questionnaire set, e.g. R1, I2, COG_V2_1"
     )
     category: Mapped[str] = mapped_column(
         String(20), nullable=False, index=True,
@@ -114,7 +114,7 @@ class AssessmentQuestion(Base):
     )
     order_index: Mapped[int] = mapped_column(
         Integer, default=1, index=True, nullable=False,
-        comment="Display sequence: 1 to 30 for RIASEC, 1 to 8 for Cognitive"
+        comment="Display sequence: 1 to 30 for RIASEC, 1 to 10 for Cognitive"
     )
     xp_reward: Mapped[int] = mapped_column(
         Integer, default=25, nullable=False
@@ -221,7 +221,7 @@ class StudentAssessmentSubmission(Base):
     # Cognitive traits: {"learning_style": "LEARN_VISUAL_SPATIAL", "work_environment": "ENV_DYNAMIC_CORPORATE", ...}
     cognitive_traits: Mapped[Dict[str, str]] = mapped_column(
         JSONB, nullable=False,
-        comment="8 cognitive preference traits"
+        comment="Cognitive preference traits (10 items in PA3-10 v2.0; 8 items in legacy v1.8)"
     )
     cognitive_answers: Mapped[Dict[str, str]] = mapped_column(
         JSONB, nullable=False,
@@ -236,8 +236,8 @@ class StudentAssessmentSubmission(Base):
         comment="Top 2-3 dominant vocational interest traits"
     )
     xp_earned: Mapped[int] = mapped_column(
-        Integer, default=1150, nullable=False,
-        comment="Total gamification XP awarded (30*25 + 8*25 + 200 completion bonus)"
+        Integer, default=1200, nullable=False,
+        comment="Total gamification XP awarded (30*25 + 10*25 + 200 completion bonus)"
     )
     completion_time_seconds: Mapped[int] = mapped_column(
         Integer, default=360, nullable=False

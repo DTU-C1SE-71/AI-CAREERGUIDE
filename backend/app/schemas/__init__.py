@@ -38,26 +38,17 @@ from app.schemas.recommender import (
     MajorRecommendationItem,
     RecommendationResponse,
 )
-from app.schemas.roadmap import (
-    RoadmapMilestoneSchema,
-    ReferenceMaterialSchema,
-    RoadmapDataSchema,
-    MajorRoadmapResponse,
-    StudentRoadmapProgressUpdate,
-    StudentRoadmapProgressResponse,
-)
 from app.schemas.staging import (
     StagingRecordCreate,
     StagingRecordReview,
     StagingRecordResponse,
 )
 from app.schemas.rag import (
+    RoadmapMilestoneSchema,
+    ReferenceMaterialSchema,
     ExtractedRoadmapPayload,
     SemanticSearchRequest,
     ChunkSearchResult,
-    GuidancePersonalizationRequest,
-    GuidancePersonalizationResponse,
-    PersonalizedScheduleTask,
 )
 
 __all__ = [
@@ -90,17 +81,10 @@ __all__ = [
     "RecommendationResponse",
     "RoadmapMilestoneSchema",
     "ReferenceMaterialSchema",
-    "RoadmapDataSchema",
-    "MajorRoadmapResponse",
-    "StudentRoadmapProgressUpdate",
-    "StudentRoadmapProgressResponse",
     "StagingRecordCreate",
     "StagingRecordReview",
     "StagingRecordResponse",
     "ExtractedRoadmapPayload",
     "SemanticSearchRequest",
     "ChunkSearchResult",
-    "GuidancePersonalizationRequest",
-    "GuidancePersonalizationResponse",
-    "PersonalizedScheduleTask",
 ]

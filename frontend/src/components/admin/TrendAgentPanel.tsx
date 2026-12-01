@@ -18,6 +18,7 @@ import {
 import { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { readStorage } from "../../services/storage"
 import { apiFetch } from "../../services/api"
+import { AIDisclaimerNote } from "../common/AIDisclaimerNote"
 import { Button } from "../common/Button"
 import { TrendBadge } from "../xai/TrendBadge"
 
@@ -675,6 +676,8 @@ export function TrendAgentPanel({ onNotify }: TrendAgentPanelProps) {
           </span>
         </div>
       </div>
+
+      <AIDisclaimerNote variant="admin" className="mt-3" />
 
       {/* Inline Agent Running Status */}
       {running && (

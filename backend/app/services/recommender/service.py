@@ -271,7 +271,7 @@ def _publish_readiness(item: MajorRecommendationItem, *, preserve_complete_feasi
 # Backwards compatibility aliases
 compute_cosine_similarity = calculate_riasec_cosine_similarity
 compute_cognitive_match = calculate_cognitive_preference_match
-from app.services.gap_roadmap_engine.gap_engine import (
+from app.services.recommender.gap_engine import (
     infer_mastered_skills_from_grades,
     infer_mastered_skills_from_diagnostic_tests,
     analyze_competency_gaps,

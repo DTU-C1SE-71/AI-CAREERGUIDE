@@ -43,7 +43,7 @@ async def get_majors(
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Retrieves catalog of MOET Level-IV majors according to Circular 09/2022/TT-BGDĐT from PostgreSQL CSDL.
+    Retrieves catalog of MOET Level-IV majors according to Circular 74/2026/TT-BGDĐT (extensible via Admin Excel import) from PostgreSQL CSDL.
     STRICT PURE GUIDANCE SCOPE: Excludes tuition fees and geographic filtering.
     """
     return await service.list_majors(db, search=search, category=category, limit=limit, offset=offset)
@@ -188,7 +188,7 @@ async def import_majors_from_excel(
             "sheets": all_sheets,
         }
 
-    should_replace = True
+    should_replace = True if replace_catalog is None else bool(replace_catalog)
     deleted_old = 0
 
     try:

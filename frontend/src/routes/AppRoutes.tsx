@@ -25,7 +25,6 @@ export const router = createBrowserRouter([
     { path: "dashboard", element: <StudentRoute><RecommendationsRoute /></StudentRoute> },
     { path: "majors", element: <StudentRoute>{screen(<MajorsCatalog />)}</StudentRoute> },
     { path: "majors/:id", element: <StudentRoute>{screen(<MajorDetail />)}</StudentRoute> },
-    { path: "roadmap", element: <Navigate to="/dashboard" replace /> },
     { path: "login", element: screen(<Login />) },
     { path: "login/callback", element: screen(<GoogleCallback />) },
     { path: "*", element: notFound },

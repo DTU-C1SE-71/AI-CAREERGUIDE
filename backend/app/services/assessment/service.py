@@ -13,7 +13,7 @@ from app.schemas.assessment import DiagnosticCheckBatchSubmit
 from app.services.recommender.engine import compute_block_zscores_from_grades, calculate_z_score_and_cdf
 from app.services.recommender.readiness import validate_readiness_grades
 from app.services.recommender.service import resolve_assessment_evidence
-from app.services.gap_roadmap_engine.gap_engine import infer_mastered_skills_from_diagnostic_tests
+from app.services.recommender.gap_engine import infer_mastered_skills_from_diagnostic_tests
 
 
 async def _lock_owner(db, user_id):

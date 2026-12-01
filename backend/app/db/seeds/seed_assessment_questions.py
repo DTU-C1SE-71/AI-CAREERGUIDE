@@ -24,16 +24,11 @@ logger = logging.getLogger(__name__)
 
 
 def load_raw_seed_data() -> dict:
-    """Loads standardized v1.8 assessment questionnaire JSON."""
+    """Loads standardized PA3-10 v2.0 assessment questionnaire JSON."""
     json_path = Path(__file__).resolve().parent / "assessment_questions_v1_8.json"
     if not json_path.exists():
-        fallback_path = Path(r"c:\Users\dyysi\Downloads\ng_n_h_ng_c_u_h_i_nh_gi_ai_careerguide.md")
-        if fallback_path.exists():
-            raw_text = fallback_path.read_text(encoding="utf-8")
-            cleaned = raw_text.replace(r"\[", "[").replace(r"\]", "]")
-            return json.loads(cleaned)
         raise FileNotFoundError(f"Assessment seed file not found at {json_path}")
-    
+
     with open(json_path, "r", encoding="utf-8") as f:
         return json.load(f)
 
@@ -219,7 +214,7 @@ async def main():
             print(f"Seed completed successfully! QuestionSet ID: {q_set.id}")
     except Exception as e:
         print(f"Database offline or seed error: {e}")
-        print("Note: In offline fallback mode, the backend service uses the embedded v1.8 JSON directly.")
+        print("Note: In offline fallback mode, the backend service uses the embedded PA3-10 v2.0 JSON directly.")
 
 
 if __name__ == "__main__":

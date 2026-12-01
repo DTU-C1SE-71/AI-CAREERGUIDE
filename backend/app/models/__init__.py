@@ -5,7 +5,6 @@ Includes all entities across the modular services:
 - taxonomy: Major, SubjectBlock, MajorSubjectBlock, Career, Skill, SkillPrerequisite, MajorSkill, SkillType
 - assessment: StudentDiagnosticTest, AssessmentQuestionSet, AssessmentQuestion, CognitiveQuestionOption, StudentAssessmentSubmission, StudentAssessmentResponse
 - recommender: RecommendationSnapshot
-- roadmap: MajorRoadmap, StudentRoadmapProgress
 - insight: MajorInsight, StudentSkillInsight, MajorExplanationInsight
 - staging: StagingRecord, StagingStreamType, StagingStatus
 - vector: KnowledgeEmbedding
@@ -33,7 +32,6 @@ from app.models.assessment import (
     StudentAssessmentResponse,
 )
 from app.models.recommender import RecommendationSnapshot
-from app.models.roadmap import MajorRoadmap, StudentRoadmapProgress
 from app.models.insight import MajorInsight, StudentSkillInsight, MajorExplanationInsight
 from app.models.staging import StagingRecord, StagingStreamType, StagingStatus
 from app.models.vector import KnowledgeEmbedding
@@ -60,8 +58,6 @@ __all__ = [
     "StudentAssessmentSubmission",
     "StudentAssessmentResponse",
     "RecommendationSnapshot",
-    "MajorRoadmap",
-    "StudentRoadmapProgress",
     "MajorInsight",
     "StudentSkillInsight",
     "MajorExplanationInsight",

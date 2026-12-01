@@ -69,8 +69,8 @@ class Settings(BaseSettings):
     AI_LOCAL_ALLOWED_BASE_URLS: List[str] = []
     AI_PROBE_LIMIT_PER_MINUTE: int = 6
     LLM_API_KEY: str = ""
-    LLM_BASE_URL: str = "https://codex.fosta.app/v1"
-    LLM_MODEL: str = "cohere/command-a-plus"
+    LLM_BASE_URL: str = "https://api.xkiro.com/v1"
+    LLM_MODEL: str = "cohere/command-a"
     LLM_AVAILABLE_MODELS: str = ""
     LLM_TIMEOUT_SECONDS: float = 120.0
     LLM_MAX_TOKENS: int = 128000
@@ -80,10 +80,10 @@ class Settings(BaseSettings):
     # Legacy & Fallback Compatibility Settings
     XKIRO_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
-    OPENAI_BASE_URL: str = "https://codex.fosta.app/v1"
+    OPENAI_BASE_URL: str = "https://api.xkiro.com/v1"
     XAI_API_KEY: str = ""
-    XAI_BASE_URL: str = "https://codex.fosta.app/v1"
-    VISION_LLM_MODEL: str = "mistralai/mistral-medium-3.5"
+    XAI_BASE_URL: str = "https://api.xkiro.com/v1"
+    VISION_LLM_MODEL: str = "cohere/command-a-vision"
     TAVILY_API_KEY: str = ""
     EMBEDDING_MODEL: str = "text-embedding-3-small"
     EMBEDDING_DIMENSION: int = 1536

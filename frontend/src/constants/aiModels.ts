@@ -6,84 +6,46 @@ export interface AIModelChoice {
   description: string
 }
 
-/** Danh mục model và mô tả hiển thị khi Admin bấm chọn trên trang cấu hình AI. */
+/** Danh mục model Free trên xKiro và mô tả hiển thị khi Admin bấm chọn trên trang cấu hình AI. */
 export const AI_MODEL_CHOICES: readonly AIModelChoice[] = [
   {
-    id: "mistralai/mistral-large-2512",
-    label: "Mistral Large 3",
+    id: "cohere/command-a",
+    label: "Command A",
     symbol: "sol",
-    badges: ["256K context", "16K output", "Vision", "Tools", "Trả lời thẳng"],
+    badges: ["Free", "288K context", "8K output", "Tools", "Trả lời thẳng"],
     description:
-      "Model mặc định khuyến nghị cho Chat Navi và phân tích kỹ năng/nguyện vọng. Không tốn thời gian suy luận ẩn nên phản hồi nhanh, ổn định và hạn chế lỗi JSON/timeout.",
-  },
-  {
-    id: "mistralai/mistral-medium-3.5",
-    label: "Mistral Medium 3.5",
-    symbol: "astra",
-    badges: ["256K context", "64K output", "Vision", "Tools", "Reasoning"],
-    description:
-      "Cân bằng tốt giữa lập luận sâu và tốc độ, hỗ trợ Vision và output dài tới 64K token. Phù hợp phân tích hồ sơ đa chiều và đồng bộ với cấu hình Vision mặc định.",
-  },
-  {
-    id: "mistralai/mistral-small-2603",
-    label: "Mistral Small 4",
-    symbol: "sol",
-    badges: ["256K context", "64K output", "Vision", "Tools", "Reasoning"],
-    description:
-      "Phiên bản nhẹ, tốc độ phản hồi cao, phù hợp khi cần ưu tiên độ mượt cho Chat tư vấn và Dashboard trên hạ tầng Render Free.",
+      "Model Free khuyến nghị mặc định cho Chat Navi và phân tích kỹ năng/nguyện vọng. Không tốn thời gian suy luận ẩn nên phản hồi nhanh, ổn định và hạn chế lỗi JSON/timeout.",
   },
   {
     id: "cohere/command-a-plus",
     label: "Command A+",
     symbol: "astra",
-    badges: ["436K context", "64K output", "Vision", "Tools", "Reasoning"],
+    badges: ["Free", "436K context", "64K output", "Vision", "Tools", "Reasoning"],
     description:
-      "Model có cửa sổ ngữ cảnh lớn nhất (436K), xử lý tiếng Việt và tài liệu RAG dài rất tốt. Hợp cho tác vụ phân tích chuyên sâu nhiều dữ liệu.",
-  },
-  {
-    id: "cohere/command-a",
-    label: "Command A",
-    symbol: "sol",
-    badges: ["288K context", "8K output", "Tools", "Trả lời thẳng"],
-    description:
-      "Nhanh, ổn định, mạnh về hỏi-đáp RAG bám sát nguồn dữ liệu mà không bị trễ do chuỗi suy luận dài.",
-  },
-  {
-    id: "cohere/command-a-reasoning",
-    label: "Command A Reasoning",
-    symbol: "astra",
-    badges: ["288K context", "32K output", "Tools", "Reasoning"],
-    description:
-      "Chuyên sâu về lập luận và so sánh logic, phù hợp đánh giá nguyện vọng nghề nghiệp và giải thích XAI chi tiết.",
-  },
-  {
-    id: "mistralai/ministral-14b",
-    label: "Ministral 3 14B",
-    symbol: "sol",
-    badges: ["256K context", "8K output", "Vision", "Tools", "Dự phòng nhanh"],
-    description:
-      "Model 14B gọn nhẹ, tốc độ cao, dùng làm phương án dự phòng khi các model lớn bị giới hạn tốc độ.",
+      "Model Free có cửa sổ ngữ cảnh lớn nhất (436K), xử lý tiếng Việt và tài liệu RAG dài rất tốt. Hợp cho tác vụ phân tích chuyên sâu nhiều dữ liệu.",
   },
   {
     id: "sensenova/sensenova-6.8-flash-lite",
     label: "SenseNova 6.8 Flash-Lite",
     symbol: "astra",
-    badges: ["262K context", "64K output", "Vision", "Tools", "Reasoning"],
+    badges: ["Free", "262K context", "64K output", "Vision", "Tools", "Reasoning"],
     description:
-      "Model tốc độ cao từ nhà cung cấp khác (SenseNova), hữu ích làm phương án dự phòng khi nhóm model Mistral/Cohere quá tải.",
+      "Model Free hỗ trợ đầy đủ các mức reasoning_effort (none/low/medium/high) cùng Vision và output 64K, phù hợp khi cần linh hoạt mức độ lập luận.",
   },
   {
-    id: "gpt-6.1-sol",
-    label: "6.1 Sol",
+    id: "cohere/command-a-vision",
+    label: "Command A Vision",
     symbol: "sol",
-    badges: ["Legacy"],
-    description: "Model tương thích OpenAI tốc độ cao dùng cho các tác vụ tư vấn tổng quát.",
+    badges: ["Free", "128K context", "8K output", "Vision", "Trả lời thẳng"],
+    description:
+      "Model Vision Free ổn định của Cohere dùng cho xử lý ảnh và các tác vụ đa phương thức.",
   },
   {
-    id: "gpt-6-astra",
-    label: "6 Astra",
+    id: "cohere/command-a-reasoning",
+    label: "Command A Reasoning",
     symbol: "astra",
-    badges: ["Legacy"],
-    description: "Model tương thích OpenAI thiên về lập luận và phân tích chi tiết.",
+    badges: ["Free", "288K context", "32K output", "Tools", "Reasoning"],
+    description:
+      "Model Free chuyên sâu về lập luận và so sánh logic, phù hợp đánh giá nguyện vọng nghề nghiệp và giải thích XAI chi tiết.",
   },
 ] as const

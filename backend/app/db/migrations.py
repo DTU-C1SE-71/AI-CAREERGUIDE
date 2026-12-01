@@ -14,6 +14,12 @@ VERSIONS = (
     "20261123_006_chat_history",
     "20261126_007_recommendation_snapshots",
     "20261128_008_db_architecture_cleanup",
+    "20261129_009_remove_roadmap_tables",
+)
+
+_DROPPED_ROADMAP_TABLES = (
+    "student_roadmap_progress",
+    "major_roadmaps",
 )
 
 _DROPPED_GROUP_A_TABLES = (
@@ -545,5 +551,17 @@ async def migrate(engine):
             await conn.execute(
                 text("INSERT INTO schema_migrations(version) VALUES (:v) ON CONFLICT (version) DO NOTHING"),
                 {"v": VERSIONS[7]},
+            )
+        if VERSIONS[8] not in applied:
+            if conn.dialect.name == "postgresql":
+                await conn.execute(
+                    text("DROP TABLE IF EXISTS " + ", ".join(_DROPPED_ROADMAP_TABLES) + " CASCADE")
+                )
+            else:
+                for tbl in _DROPPED_ROADMAP_TABLES:
+                    await conn.execute(text(f'DROP TABLE IF EXISTS "{tbl}"'))
+            await conn.execute(
+                text("INSERT INTO schema_migrations(version) VALUES (:v) ON CONFLICT (version) DO NOTHING"),
+                {"v": VERSIONS[8]},
             )
         return list((await conn.execute(text("SELECT version FROM schema_migrations ORDER BY version"))).scalars())

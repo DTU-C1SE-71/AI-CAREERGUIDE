@@ -39,6 +39,7 @@ import {
   serializePersistedActiveChat,
 } from "../utils/chatSessionState"
 import { MOET_435_MAJORS } from "../data/moetMajors435"
+import { AIDisclaimerNote } from "../components/common/AIDisclaimerNote"
 import { ApiError, apiStreamFetch, requestJSON } from "../services/api"
 
 interface AIChatAdvisorProps {
@@ -1777,6 +1778,7 @@ export function AIChatAdvisor({ open, onClose }: AIChatAdvisorProps) {
                         )}
                       </form>
                     )}
+                    <AIDisclaimerNote variant="chat" compact className="mt-2 px-1" />
                   </div>
                 </div>
               </div>

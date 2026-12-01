@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { Check, ChevronLeft, ChevronRight, RefreshCw, X } from "lucide-react"
+import { AIDisclaimerNote } from "../components/common/AIDisclaimerNote"
 import { useAdmin } from "../components/admin/AdminLayout"
 import { LLMConnectionPanel } from "../components/admin/LLMConnectionPanel"
 import { TrendAgentPanel } from "../components/admin/TrendAgentPanel"
@@ -62,6 +63,7 @@ export function AdminHITLDashboard() {
   return <section>
     <div className="admin-page-heading"><div><h1>Kiểm duyệt dữ liệu</h1><p>Rà soát nguồn và nội dung trước khi xuất bản vào kho tư vấn.</p></div><button type="button" className="admin-button" disabled={loading} onClick={() => void load()}><RefreshCw size={17} aria-hidden="true" />Tải lại</button></div>
     <div className="admin-toolbar"><label>Tìm bản ghi<input type="search" value={search} onChange={event => { setSearch(event.target.value); setPage(1) }} placeholder="Tiêu đề hoặc mã ngành" /></label><label>Trạng thái<select value={statusFilter} onChange={event => { setStatusFilter(event.target.value as Status | "ALL"); setPage(1) }}><option value="ALL">Tất cả trạng thái</option>{Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>
+    <AIDisclaimerNote variant="admin" className="mb-4" />
     {error && <p role="alert" className="admin-notice is-error">{error}</p>}
     {loading ? <div role="status" className="admin-panel p-8">Đang tải dữ liệu kiểm duyệt…</div> : <div className="admin-review-grid admin-panel">
       <div className="admin-record-list" aria-label="Danh sách bản ghi">

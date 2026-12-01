@@ -30,7 +30,6 @@ from sqlalchemy.orm import selectinload
 from app.core.database import AsyncSessionLocal
 from app.core.security import get_password_hash
 from app.models.identity import User, UserConsent, UserRole
-from app.models.roadmap import MajorRoadmap
 from app.models.staging import StagingRecord, StagingStatus, StagingStreamType
 from app.models.taxonomy import (
     Career,
@@ -327,61 +326,6 @@ async def seed_data():
             print(f"   Majors verified (Total catalog: {len(existing_majors)}, {inserted_majors} inserted, {updated_majors} updated).")
 
             # -----------------------------------------------------------------
-            # Step 5: Seed Pre-cached Roadmaps (Stream B Cache)
-            # -----------------------------------------------------------------
-            print("5. Verifying pre-cached study roadmaps...")
-            roadmap_res = await session.execute(select(MajorRoadmap).where(MajorRoadmap.major_code == "7480201"))
-            if not roadmap_res.scalar_one_or_none():
-                it_roadmap = MajorRoadmap(
-                    major_code="7480201",
-                    title="Lộ trình tự học chuẩn bị nhập môn ngành Công nghệ thông tin (7480201)",
-                    version="1.0-verified",
-                    roadmap_data={
-                        "milestones": [
-                            {
-                                "step": 1,
-                                "title": "Tư duy máy tính và Lập trình cơ bản với Python",
-                                "description": "Nắm vững cú pháp Python, các cấu trúc điều khiển rẽ nhánh, vòng lặp và xử lý cấu trúc dữ liệu cơ bản.",
-                                "duration_weeks": 4,
-                                "learning_objectives": ["Hiểu mô hình thực thi mã nguồn", "Viết thuật toán xử lý chuỗi và danh sách", "Xây dựng chương trình quản lý thông tin dòng lệnh"],
-                                "actions": ["Hoàn thành khóa học CS50P - CS50 Introduction to Programming with Python", "Luyện tập 30 bài tập thuật toán căn bản trên LeetCode / HackerRank", "Đóng gói mã nguồn lên kho lưu trữ GitHub cá nhân"]
-                            },
-                            {
-                                "step": 2,
-                                "title": "Toán rời rạc và Cấu trúc dữ liệu & Giải thuật",
-                                "description": "Phát triển tư duy phân tích độ phức tạp thời gian O(n), cấu trúc dữ liệu ngăn xếp, hàng đợi, cây nhị phân.",
-                                "duration_weeks": 6,
-                                "learning_objectives": ["Phân tích Big-O notation", "Thực thi danh sách liên kết, cây tìm kiếm nhị phân", "Áp dụng thuật toán tìm kiếm nhị phân và quy hoạch động"],
-                                "actions": ["Đọc sách giáo trình Cấu trúc dữ liệu và Giải thuật", "Cài đặt thuật toán bằng Python/C++", "Thực hiện đồ án tìm đường đi ngắn nhất đồ thị"]
-                            },
-                            {
-                                "step": 3,
-                                "title": "Cơ sở dữ liệu quan hệ và Xây dựng Backend REST API",
-                                "description": "Làm quen với hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL và thiết kế kiến trúc API theo chuẩn RESTful.",
-                                "duration_weeks": 4,
-                                "learning_objectives": ["Thiết kế chuẩn hóa cơ sở dữ liệu 3NF", "Viết truy vấn SQL phức tạp (JOIN, GROUP BY, Indexing)", "Xây dựng dịch vụ API với FastAPI / Flask"],
-                                "actions": ["Cài đặt và thiết kế cơ sở dữ liệu PostgreSQL", "Xây dựng ứng dụng quản lý học tập kết nối database", "Viết tài liệu Swagger / OpenAPI"]
-                            }
-                        ],
-                        "prerequisite_knowledge": ["Toán THPT: Hàm số, phương trình và tư duy hình học không gian", "Kỹ năng sử dụng máy tính cá nhân và hệ điều hành (Windows/Linux)", "Tiếng Anh cơ bản để đọc thông báo lỗi và tài liệu kỹ thuật"],
-                        "target_skills": ["Kỹ năng lập trình phần mềm với Python/C++", "Tư duy tối ưu hóa giải thuật và xử lý dữ liệu lớn", "Kỹ năng thiết kế hệ thống phần mềm và làm việc với Git"],
-                        "reference_materials": [
-                            {"title": "CS50's Introduction to Computer Science", "author_or_institution": "Harvard University / edX", "url": "https://cs50.harvard.edu/x", "material_type": "online_course"},
-                            {"title": "Chương trình khung đào tạo ngành Công nghệ thông tin", "author_or_institution": "Đại học Bách Khoa Hà Nội & ĐHQG", "url": "https://hust.edu.vn", "material_type": "curriculum"}
-                        ],
-                        "source_title": "Chương trình chuẩn đào tạo kỹ sư CNTT - Đại học Quốc gia & Bách Khoa",
-                        "source_url": "https://hust.edu.vn",
-                        "source_page": "Khung 2024"
-                    },
-                    is_fallback=False,
-                    created_at=datetime.now(timezone.utc),
-                    updated_at=datetime.now(timezone.utc)
-                )
-                session.add(it_roadmap)
-                await session.commit()
-                print("   + Created verified cached roadmap for major 7480201.")
-
-            # -----------------------------------------------------------------
             # Step 6: Sample Human-in-the-Loop Staging Records
             # -----------------------------------------------------------------
             print("6. Verifying sample Human-in-the-Loop staging records...")
@@ -440,9 +384,9 @@ async def seed_data():
             print("   Staging records verified.")
 
             # -----------------------------------------------------------------
-            # Step 7: Circular 74/2026/TT-BGDĐT v1.8 Assessment Questions
+            # Step 7: Circular 74/2026/TT-BGDĐT PA3-10 v2.0 Assessment Questions
             # -----------------------------------------------------------------
-            print("7. Seeding Vocational Assessment Questions (v1.8: 30 RIASEC + 8 Cognitive)...")
+            print("7. Seeding Vocational Assessment Questions (PA3-10 v2.0: 30 RIASEC + 10 Cognitive)...")
             from app.db.seeds.seed_assessment_questions import seed_assessment_questions
             await seed_assessment_questions(session)
             print("   Assessment questions seeded into PostgreSQL successfully.")
@@ -453,7 +397,7 @@ async def seed_data():
         print(f" * Total Level-IV Majors in Catalog: {len(MAJORS_DATA)}")
         print(f" * Total Admission Subject Blocks:   {len(SUBJECT_BLOCKS_DATA)}")
         print(f" * Total Skills Registered:          {len(SKILLS_DATA)}")
-        print(f" * Total Assessment Questions:       38 (30 RIASEC + 8 Cognitive)")
+        print(f" * Total Assessment Questions:       40 (30 RIASEC + 10 Cognitive)")
         print("=" * 75)
 
     except Exception as exc:

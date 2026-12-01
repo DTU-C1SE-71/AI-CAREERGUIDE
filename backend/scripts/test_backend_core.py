@@ -11,8 +11,7 @@ from app.core.config import settings
 from app.core.security import get_password_hash, verify_password, create_access_token, decode_access_token
 from app.schemas.taxonomy import MajorCreate
 from app.services.recommender.service import compute_cosine_similarity, compute_cognitive_match
-from app.services.assessment.service import normal_cdf
-from app.services.gap_roadmap_engine.service import generate_static_fallback_roadmap
+from app.services.recommender.engine import normal_cdf
 from app.services.llamaindex_rag_orchestrator.service import sanitize_pii, compute_content_sha256
 from scripts.seed_tt09 import MAJORS_DATA, SUBJECT_BLOCKS_DATA, SKILLS_DATA
 
@@ -115,16 +114,6 @@ def run_all_tests():
     score_major = 0.45 * sim + 0.35 * cdf_val + 0.20 * cog_score
     assert 0.0 <= score_major <= 1.0
     print(f"[{total}] Deterministic 3-Pillar Scoring Engine: PASSED (RIASEC: {round(sim, 4)}, Z-CDF: {round(cdf_val, 4)}, Total: {round(score_major, 4)})")
-    passed += 1
-
-    # 7. Test Static Fallback Roadmap Generation (<= 1s response guaranteed)
-    total += 1
-    fallback = generate_static_fallback_roadmap("7480201", "Công nghệ thông tin")
-    assert len(fallback["milestones"]) == 3
-    assert len(fallback["prerequisite_knowledge"]) > 0
-    assert len(fallback["target_skills"]) > 0
-    assert len(fallback["reference_materials"]) > 0
-    print(f"[{total}] Static Fallback Roadmap Generation (Offline & Fast Lookup): PASSED")
     passed += 1
 
     # 8. Test PII Sanitization Guardrail (Law 91/2025/QH15)

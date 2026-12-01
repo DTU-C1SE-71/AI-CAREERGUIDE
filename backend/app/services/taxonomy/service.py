@@ -218,14 +218,12 @@ async def purge_old_major_catalog_data(db: AsyncSession) -> int:
     - Xóa bảng liên kết tổ hợp môn (major_subject_blocks), nghề nghiệp (careers), kỹ năng ngành (major_skills)
     - Xóa cache phân tích ngành (major_insights), giải thích ngành (major_explanation_insights),
       phân tích kỹ năng theo ngành (student_skill_insights với major_code IS NOT NULL),
-      lộ trình & tiến độ ngành (major_roadmaps, student_roadmap_progress),
       vector tri thức ngành cũ (knowledge_embeddings) và bản ghi staging STREAM_A_MOET cũ.
     - Xóa toàn bộ bảng ngành cũ (majors).
     - Giữ nguyên tài khoản người dùng (users), câu hỏi trắc nghiệm và bài làm của học sinh.
     Không commit riêng lẻ để đảm bảo tính nguyên tử (rollback an toàn nếu bước insert sau đó gặp lỗi).
     """
     from app.models.insight import MajorExplanationInsight, MajorInsight, StudentSkillInsight
-    from app.models.roadmap import MajorRoadmap, StudentRoadmapProgress
     from app.models.vector import KnowledgeEmbedding
     from app.models.staging import StagingRecord, StagingStreamType
 
@@ -239,8 +237,6 @@ async def purge_old_major_catalog_data(db: AsyncSession) -> int:
     await db.execute(delete(MajorInsight))
     await db.execute(delete(MajorExplanationInsight))
     await db.execute(delete(StudentSkillInsight).where(StudentSkillInsight.major_code.is_not(None)))
-    await db.execute(delete(StudentRoadmapProgress))
-    await db.execute(delete(MajorRoadmap))
     await db.execute(delete(KnowledgeEmbedding).where(KnowledgeEmbedding.major_code.is_not(None)))
     await db.execute(delete(StagingRecord).where(StagingRecord.stream_type == StagingStreamType.STREAM_A_MOET))
     await db.execute(delete(Major))

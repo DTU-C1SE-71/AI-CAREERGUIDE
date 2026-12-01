@@ -11,8 +11,6 @@ from app.schemas.staging import (
     StagingRecordReview,
 )
 from app.schemas.rag import (
-    GuidancePersonalizationRequest,
-    GuidancePersonalizationResponse,
     SemanticSearchRequest,
     ChunkSearchResult,
 )
@@ -28,7 +26,6 @@ from app.services.llamaindex_rag_orchestrator.hitl_governance import (
 )
 from app.services.llamaindex_rag_orchestrator.guidance_rag import (
     sanitize_pii,
-    personalize_guidance,
     semantic_search_chunks,
     explain_recommendation_with_ai,
     chat_with_career_counselor,

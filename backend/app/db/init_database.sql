@@ -1,7 +1,7 @@
 -- =============================================================================
 -- AI CAREERGUIDE - HỆ THỐNG ĐỊNH HƯỚNG NGHỀ NGHIỆP THÔNG MINH
--- Canonical PostgreSQL 16 + pgvector Schema (27 Tables = 26 ORM + schema_migrations)
--- Synchronized with SQLAlchemy ORM & Migration 20261128_008_db_architecture_cleanup
+-- Canonical PostgreSQL 16 + pgvector Schema (25 Tables = 24 ORM + schema_migrations)
+-- Synchronized with SQLAlchemy ORM & Migration 20261129_009_remove_roadmap_tables
 -- Compliant with:
 -- 1. Circular 09/2022/TT-BGDĐT & Circular 74/2026/TT-BGDĐT (MOET Level-IV Taxonomy)
 -- 2. Law No. 91/2025/QH15 (Personal Data Protection & AI Consent Tracking)
@@ -39,7 +39,7 @@ EXCEPTION
 END $$;
 
 -- -----------------------------------------------------------------------------
--- 1. SCHEMA MIGRATION LEDGER (Table 1/27)
+-- 1. SCHEMA MIGRATION LEDGER (Table 1/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS schema_migrations (
     version VARCHAR(80) PRIMARY KEY,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 
 -- -----------------------------------------------------------------------------
--- 2. IDENTITY, CONSENT & OTP VERIFICATION (Tables 2-4/27)
+-- 2. IDENTITY, CONSENT & OTP VERIFICATION (Tables 2-4/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY,
@@ -97,7 +97,7 @@ CREATE INDEX IF NOT EXISTS ix_email_verification_codes_purpose ON email_verifica
 CREATE INDEX IF NOT EXISTS ix_email_otp_lookup ON email_verification_codes (email, purpose, expires_at);
 
 -- -----------------------------------------------------------------------------
--- 3. MOET TAXONOMY, SUBJECT BLOCKS, CAREERS & SKILLS (Tables 5-11/27)
+-- 3. MOET TAXONOMY, SUBJECT BLOCKS, CAREERS & SKILLS (Tables 5-11/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS majors (
     id UUID PRIMARY KEY,
@@ -193,7 +193,7 @@ CREATE INDEX IF NOT EXISTS ix_major_skills_major_id ON major_skills (major_id);
 CREATE INDEX IF NOT EXISTS ix_major_skills_skill_id ON major_skills (skill_id);
 
 -- -----------------------------------------------------------------------------
--- 4. ASSESSMENT QUESTIONNAIRES, SUBMISSIONS & DIAGNOSTICS (Tables 12-17/27)
+-- 4. ASSESSMENT QUESTIONNAIRES, SUBMISSIONS & DIAGNOSTICS (Tables 12-17/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS assessment_question_sets (
     id UUID PRIMARY KEY,
@@ -297,7 +297,7 @@ CREATE INDEX IF NOT EXISTS ix_student_diagnostic_tests_user_id ON student_diagno
 CREATE INDEX IF NOT EXISTS ix_student_diagnostic_tests_skill_code ON student_diagnostic_tests (skill_code);
 
 -- -----------------------------------------------------------------------------
--- 5. RECOMMENDATION SNAPSHOT CACHE (Table 18/27)
+-- 5. RECOMMENDATION SNAPSHOT CACHE (Table 18/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS recommendation_snapshots (
     id UUID PRIMARY KEY,
@@ -316,7 +316,7 @@ CREATE INDEX IF NOT EXISTS ix_recommendation_snapshots_submission_id ON recommen
 CREATE INDEX IF NOT EXISTS ix_recommendation_snapshots_input_hash ON recommendation_snapshots (input_hash);
 
 -- -----------------------------------------------------------------------------
--- 6. AI INSIGHTS & EXPLANATION CACHES (Tables 19-21/27)
+-- 6. AI INSIGHTS & EXPLANATION CACHES (Tables 19-21/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS major_insights (
     id UUID PRIMARY KEY,
@@ -378,7 +378,7 @@ CREATE INDEX IF NOT EXISTS ix_major_explanation_insights_user_id ON major_explan
 CREATE INDEX IF NOT EXISTS ix_major_explanation_insights_major_code ON major_explanation_insights (major_code);
 
 -- -----------------------------------------------------------------------------
--- 7. AI COUNSELOR CHAT HISTORY (Tables 22-23/27)
+-- 7. AI COUNSELOR CHAT HISTORY (Tables 22-23/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chat_sessions (
     id UUID PRIMARY KEY,
@@ -408,39 +408,7 @@ CREATE INDEX IF NOT EXISTS ix_chat_messages_created_at ON chat_messages (created
 CREATE INDEX IF NOT EXISTS ix_chat_messages_session_created ON chat_messages (session_id, created_at);
 
 -- -----------------------------------------------------------------------------
--- 8. STUDY ROADMAPS & PROGRESS (Tables 24-25/27)
--- -----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS major_roadmaps (
-    id UUID PRIMARY KEY,
-    major_code VARCHAR(20) NOT NULL CONSTRAINT fk_major_roadmaps_major_code REFERENCES majors(major_code) ON DELETE CASCADE,
-    title VARCHAR(255) NOT NULL,
-    version VARCHAR(20) NOT NULL,
-    roadmap_data JSONB NOT NULL,
-    is_fallback BOOLEAN NOT NULL,
-    fallback_template JSONB,
-    created_at TIMESTAMPTZ NOT NULL,
-    updated_at TIMESTAMPTZ NOT NULL
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS ix_major_roadmaps_major_code ON major_roadmaps (major_code);
-
-CREATE TABLE IF NOT EXISTS student_roadmap_progress (
-    id UUID PRIMARY KEY,
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    major_code VARCHAR(20) NOT NULL CONSTRAINT fk_student_roadmap_progress_major_code REFERENCES majors(major_code) ON DELETE CASCADE,
-    current_step INTEGER NOT NULL,
-    completed_milestones JSONB NOT NULL,
-    personalized_schedule JSONB,
-    started_at TIMESTAMPTZ NOT NULL,
-    last_activity_at TIMESTAMPTZ NOT NULL,
-    CONSTRAINT uq_student_roadmap_progress_user_major UNIQUE (user_id, major_code)
-);
-
-CREATE INDEX IF NOT EXISTS ix_student_roadmap_progress_user_id ON student_roadmap_progress (user_id);
-CREATE INDEX IF NOT EXISTS ix_student_roadmap_progress_major_code ON student_roadmap_progress (major_code);
-
--- -----------------------------------------------------------------------------
--- 9. HITL STAGING & VECTOR KNOWLEDGE BASE (Tables 26-27/27)
+-- 8. HITL STAGING & VECTOR KNOWLEDGE BASE (Tables 24-25/25)
 -- -----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS staging_records (
     id UUID PRIMARY KEY,
