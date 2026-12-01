@@ -1,0 +1,51 @@
+services:
+  backend:
+    environment:
+      ENVIRONMENT: development
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes: !override
+      - ${DEV_CODE_DIR:-.}/backend:/app
+    command:
+      [
+        "sh",
+        "-c",
+        "python scripts/init_db.py && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app/app",
+      ]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: builder
+    image: careerguide-v9-frontend:dev
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    ports: !override
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+      - "127.0.0.1:${FRONTEND_ALT_PORT:-3000}:5173"
+    volumes: !override
+      - ${DEV_CODE_DIR:-.}/frontend:/app
+      - frontend_dev_node_modules:/app/node_modules
+    command:
+      [
+        "npm",
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "5173",
+        "--strictPort",
+      ]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  frontend_dev_node_modules:
