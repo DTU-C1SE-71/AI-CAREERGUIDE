@@ -291,8 +291,6 @@ async def test_all_existing_admin_actions_reject_guest_and_student(auth_client, 
         ("get", f"/rag-governance/staging/{record}", {}),
         ("put", f"/rag-governance/staging/{record}", {"json": {}}),
         ("post", f"/rag-governance/staging/{record}/review", {"json": {}}),
-        ("post", "/rag-governance/ingest/stream-a/upload", {"files": {"file": ("test.pdf", b"synthetic", "application/pdf")}}),
-        ("post", "/rag-governance/discover/stream-b", {"json": {"major_code": "7480101", "major_title": "Computer Science"}}),
         ("get", "/rag-governance/llm-status", {}),
         ("get", "/admin/ai-config", {}),
     ]
@@ -302,7 +300,14 @@ async def test_all_existing_admin_actions_reject_guest_and_student(auth_client, 
             assert response.status_code == expected, (method, path, response.status_code)
 
     admin = await login(client, prefix, "admin@example.com")
-    for removed_path in ("/rag-governance/test-llm-connection", "/rag-governance/update-llm-config"):
+    for removed_path in (
+        "/rag-governance/test-llm-connection",
+        "/rag-governance/update-llm-config",
+        "/rag-governance/ingest/stream-a/upload",
+        "/rag-governance/discover/stream-b",
+        "/rag-governance/guidance-personalize",
+        "/roadmap/progress",
+    ):
         removed = await client.post(prefix + removed_path, headers=admin, json={})
         assert removed.status_code in (404, 405), (removed_path, removed.status_code)
 
@@ -342,7 +347,6 @@ async def test_cross_user_assessment_and_guidance_are_private(auth_client, prefi
         assert (await client.get(prefix + sub_path)).status_code == 401
     for path, body in [
         ("/rag-governance/chat", {"message": "Ngành học phù hợp", "user_id": str(OTHER_ID)}),
-        ("/rag-governance/guidance-personalize", {"major_code": "7480101", "user_id": str(OTHER_ID)}),
     ]:
         assert (await client.post(prefix + path, headers=student, json=body)).status_code == 403
 

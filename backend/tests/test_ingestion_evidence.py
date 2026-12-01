@@ -16,7 +16,6 @@ from app.core.ai_runtime import ConfigSnapshot, AIConfigError
 from app.models.identity import User, UserRole
 from app.models.taxonomy import Major
 from app.models.staging import StagingRecord, StagingStatus, StagingStreamType
-from app.models.roadmap import MajorRoadmap
 from app.models.vector import KnowledgeEmbedding
 from app.schemas.staging import StagingRecordReview, StagingRecordUpdate
 from app.services.llamaindex_rag_orchestrator import hitl_governance as governance
@@ -110,9 +109,7 @@ async def test_hitl_approval_has_one_snapshot_for_all_chunks(ingestion_db, monke
     assert approved.status == StagingStatus.APPROVED and approved.reviewed_by == admin.id
     assert len(observed) == 3 and all(config is frozen for config in observed)
     resolver.assert_awaited_once_with(db)
-    cached = (await db.execute(select(MajorRoadmap))).scalar_one()
     vectors = (await db.execute(select(KnowledgeEmbedding))).scalars().all()
-    assert cached.is_fallback is False
     assert len(vectors) == 3 and all(v.metadata_payload["ai_revision"] == "before-apply" for v in vectors)
     with pytest.raises(HTTPException) as repeat:
         await governance.update_staging_record(db, record.id, StagingRecordUpdate(extracted_payload=roadmap()))
@@ -130,7 +127,6 @@ async def test_embedding_failure_rolls_back_review_and_publication(ingestion_db,
     assert error.value.status_code == 502
     saved = (await db.execute(select(StagingRecord).where(StagingRecord.id == record_id))).scalar_one()
     assert saved.status == StagingStatus.PENDING and saved.reviewed_by is None
-    assert not (await db.execute(select(MajorRoadmap))).scalars().all()
     assert not (await db.execute(select(KnowledgeEmbedding))).scalars().all()
 
 

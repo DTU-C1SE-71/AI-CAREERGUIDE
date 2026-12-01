@@ -252,23 +252,3 @@ async def test_postgres_human_review_race_one_final_decision(pg_scope):
     async with sessions() as db:
         row = (await db.execute(select(StagingRecord).where(StagingRecord.id == record_id))).scalar_one()
         assert row.status == StagingStatus.REJECTED and row.reviewed_by
-
-
-async def test_postgres_roadmap_double_submit_is_one_record_and_clear_is_empty(pg_scope):
-    from app.models.taxonomy import Major
-    from app.models.roadmap import StudentRoadmapProgress
-    engine, sessions, _ = pg_scope
-    await migrate(engine)
-    async with sessions() as db:
-        db.add(Major(major_code="7480101", name="Khoa học máy tính", category="CNTT", riasec_vector={g: 0.5 for g in "RIASEC"}, cognitive_attributes={}, industry_outlook="Tổng hợp", is_active=True))
-        await db.commit()
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-        headers = await admin_login(client, sessions)
-        body = {"major_code": "7480101", "current_step": 1, "completed_milestones": [1], "personalized_schedule": {"completed_tasks": ["week-1-task-0"]}}
-        responses = await asyncio.gather(*(client.post("/api/roadmap/progress", headers=headers, json=body) for _ in range(2)))
-        assert all(r.status_code == 200 for r in responses)
-        async with sessions() as db:
-            rows = list((await db.execute(select(StudentRoadmapProgress))).scalars())
-            assert len(rows) == 1
-        clear = await client.post("/api/roadmap/progress", headers=headers, json={**body, "completed_milestones": [], "personalized_schedule": {}})
-        assert clear.status_code == 200 and clear.json()["personalized_schedule"] == {}

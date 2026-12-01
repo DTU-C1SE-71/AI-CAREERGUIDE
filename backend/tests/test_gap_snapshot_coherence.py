@@ -6,7 +6,7 @@ import pytest
 from app.models.identity import User, UserRole
 from app.models.taxonomy import Major
 from app.models.assessment import StudentAssessmentSubmission, StudentDiagnosticTest
-from app.services.gap_roadmap_engine.service import get_student_major_skill_gaps
+from app.services.recommender.gap_engine import get_student_major_skill_gaps
 
 
 @pytest.mark.asyncio

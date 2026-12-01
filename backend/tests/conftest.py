@@ -10,7 +10,23 @@ if not test_url.startswith("sqlite"):
 os.environ["ENVIRONMENT"]="test"
 os.environ["DATABASE_URL"]="sqlite+aiosqlite:///:memory:"  # PG acceptance tạo pool/schema riêng.
 os.environ["SECRET_KEY"]="synthetic-audit-test-signing-key-only"
-for name in ("LLM_API_KEY","OPENAI_API_KEY","XAI_API_KEY","XKIRO_API_KEY","TAVILY_API_KEY","OPENROUTER_API_KEY","GOOGLE_CLIENT_SECRET","AI_CONFIG_ENCRYPTION_KEY"):
+for name in (
+    "LLM_API_KEY",
+    "OPENAI_API_KEY",
+    "XAI_API_KEY",
+    "XKIRO_API_KEY",
+    "TAVILY_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GOOGLE_CLIENT_SECRET",
+    "AI_CONFIG_ENCRYPTION_KEY",
+    "MAIL_WEBHOOK_URL",
+    "MAIL_WEBHOOK_SECRET",
+    "BREVO_API_KEY",
+    "SMTP_HOST",
+    "SMTP_USER",
+    "SMTP_PASSWORD",
+    "RESEND_API_KEY",
+):
     os.environ[name]=""
 
 import pytest_asyncio

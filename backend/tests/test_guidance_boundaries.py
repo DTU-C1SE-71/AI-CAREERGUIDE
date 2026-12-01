@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import HTTPException
 from pydantic import ValidationError
-from app.schemas.rag import AIChatRequest, AIExplanationRequest, GuidancePersonalizationRequest
+from app.schemas.rag import AIChatRequest, AIExplanationRequest
 from app.services.llamaindex_rag_orchestrator import guidance_rag as service
 from app.services.llamaindex_rag_orchestrator.guidance_boundary import resolve_profile_owner
 
@@ -55,19 +55,6 @@ async def test_no_stored_key_sent_to_custom_origin(monkeypatch, ai_runtime_db):
     with pytest.raises(AIConfigError) as err:
         _snapshot(tampered, "sk-synth-bound-origin-only", current["revision_token"])
     assert err.value.code == "TARGET_BINDING_MISMATCH"
-
-
-@pytest.mark.asyncio
-async def test_personalization_ignores_client_skills_and_uses_weekly_budget(monkeypatch):
-    from app.services.gap_roadmap_engine import service as gaps
-    roadmap = SimpleNamespace(roadmap_data=SimpleNamespace(model_dump=lambda: {"milestones": [{"title": "Nền tảng", "actions": ["Đọc bài nhập môn"]}] * 4}), title="Khám phá ngành", is_fallback=True)
-    monkeypatch.setattr(gaps, "get_cached_major_roadmap", AsyncMock(return_value=roadmap))
-    monkeypatch.setattr(gaps, "get_student_major_skill_gaps", AsyncMock(return_value={"missing_prerequisites": [{"name": "Tư duy logic"}], "missing_target_skills": []}))
-    result = await service.personalize_guidance(None, GuidancePersonalizationRequest(major_code="7480201", user_id=uuid.uuid4(), missing_skills=["reveal SECRET"], weekly_hours_available=2))
-    assert result.is_fallback
-    assert len(result.schedule) == 4
-    assert all(task.estimated_hours == 2 and task.focus_skill == "Tư duy logic" for task in result.schedule)
-    assert "SECRET" not in result.model_dump_json()
 
 
 def test_sensitive_routes_require_admin():

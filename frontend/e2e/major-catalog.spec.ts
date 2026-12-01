@@ -61,7 +61,7 @@ test("catalog and recommendations have separate pages and active navigation", as
   await page.goto("/dashboard")
   await expect(page.getByRole("heading", { name: /Làm bài đánh giá để mở khóa/ })).toBeVisible()
   await expect(page.getByRole("searchbox", { name: "Tìm mã hoặc tên ngành" })).toHaveCount(0)
-  await expect(navigation.getByRole("link", { name: "Đề xuất ngành học", exact: true })).toHaveAttribute("aria-current", "page")
+  await expect(navigation.getByRole("link", { name: "Khám phá ngành", exact: true })).toHaveAttribute("aria-current", "page")
   await expect(navigation.getByRole("link", { name: "Danh mục ngành", exact: true })).not.toHaveAttribute("aria-current", "page")
   expect(requests.some(path => path.endsWith("/taxonomy/majors"))).toBe(false)
 
@@ -70,11 +70,11 @@ test("catalog and recommendations have separate pages and active navigation", as
   await expect(page.getByRole("heading", { name: "Danh mục ngành", exact: true })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Khám phá 11 ngành đào tạo", exact: true })).toBeVisible()
   await expect(navigation.getByRole("link", { name: "Danh mục ngành", exact: true })).toHaveAttribute("aria-current", "page")
-  await expect(navigation.getByRole("link", { name: "Đề xuất ngành học", exact: true })).not.toHaveAttribute("aria-current", "page")
+  await expect(navigation.getByRole("link", { name: "Khám phá ngành", exact: true })).not.toHaveAttribute("aria-current", "page")
   await expect(page.getByRole("heading", { name: /Làm bài đánh giá để mở khóa/ })).toHaveCount(0)
   expect(requests.some(path => path.endsWith("/recommender/evaluate"))).toBe(false)
 
-  await navigation.getByRole("link", { name: "Đề xuất ngành học", exact: true }).click()
+  await navigation.getByRole("link", { name: "Khám phá ngành", exact: true }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByRole("searchbox", { name: "Tìm mã hoặc tên ngành" })).toHaveCount(0)
 })
@@ -167,7 +167,7 @@ test("search controls keep visible boundaries and fit desktop, tablet and mobile
   await expect(page.locator("main a[href^='/majors/']")).toHaveCount(9)
   for (const width of [1440, 1024, 768, 375]) {
     await page.setViewportSize({ width, height: 900 })
-    await expect.poll(() => page.locator("main").locator("..").evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))).toBe(width >= 1024 ? 284 : 0)
+    await expect.poll(() => page.locator("main").locator("..").evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))).toBe(width >= 1024 ? 260 : 0)
     await expect(search).toBeVisible()
     await expect(category).toBeVisible()
     for (const control of [search, category]) {

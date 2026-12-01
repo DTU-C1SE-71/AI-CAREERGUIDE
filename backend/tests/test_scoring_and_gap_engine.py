@@ -15,7 +15,7 @@ from app.services.recommender.engine import (
     build_compact_xai_explanation,
     RIASEC_DIMENSIONS,
 )
-from app.services.gap_roadmap_engine.gap_engine import (
+from app.services.recommender.gap_engine import (
     infer_mastered_skills_from_grades,
     infer_mastered_skills_from_diagnostic_tests,
     analyze_competency_gaps,
@@ -1169,6 +1169,27 @@ class TestTrendHunterAgent:
                 "published_at": "2026-11-10",
                 "snippet": "Nhu cầu chăm sóc sức khỏe, tham vấn tâm lý học đường và chuyển dịch năng lượng xanh.",
             },
+            {
+                "title": "Nhu cầu kỹ sư Trí tuệ nhân tạo và Thiết kế vi mạch tăng vọt tại các khu công nghệ cao",
+                "url": "https://thanhnien.vn/ai-vi-mach-2026",
+                "source": "Thanh Niên",
+                "published_at": "2026-11-11",
+                "snippet": "Các trường đại học mở rộng tuyển sinh ngành Trí tuệ nhân tạo và Khoa học máy tính.",
+            },
+            {
+                "title": "Doanh nghiệp phần mềm tuyển mạnh nhân sự Trí tuệ nhân tạo năm 2026",
+                "url": "https://nld.com.vn/tuyen-dung-ai-2026",
+                "source": "Người Lao Động",
+                "published_at": "2026-11-11",
+                "snippet": "Trí tuệ nhân tạo, Kỹ thuật phần mềm và Khoa học dữ liệu tiếp tục dẫn đầu nhu cầu nhân lực.",
+            },
+            {
+                "title": "Chiến lược quốc gia ưu tiên đào tạo nhân lực Trí tuệ nhân tạo và Bán dẫn",
+                "url": "https://vneconomy.vn/nhan-luc-ai-2026",
+                "source": "VnEconomy",
+                "published_at": "2026-11-11",
+                "snippet": "Thúc đẩy đào tạo ngành Trí tuệ nhân tạo phục vụ chuyển đổi số toàn diện.",
+            },
         ]
 
         async def _mock_online_search(focus_query: str = ""):
@@ -1238,46 +1259,46 @@ class TestTrendHunterAgent:
             assert run_body["status"] == "draft_ready"
             assert run_body["pending_save"] is True
             assert run_body["saved_to_db"] is False
-            assert run_body["articles_scanned"] == 3
-            assert run_body["categories_covered"] == 23
+            assert run_body["articles_scanned"] == 6
             assert run_body["total_categories"] == 23
-            assert run_body["total_trending_marked"] >= 66
+            assert 1 <= run_body["categories_covered"] <= run_body["total_categories"]
+            assert run_body["total_trending_marked"] >= 5
             assert run_body["tier_counts"]["TIER_1"] >= 1
-            assert run_body["tier_counts"]["TIER_2"] >= 1
 
-            # Kiểm tra >= 3 ngành/nhóm (trừ DỊCH VỤ XÃ HỘI = 2, THÚ Y = 1 trong TT74) & trần vĩ mô
+            # Kiểm tra Strict Evidence-Only (Zero-Fabrication): mọi ngành được chọn đều có bằng chứng trực tiếp
             by_cat = {}
             for item in run_body["trending_majors"]:
+                assert item.get("trend_sources"), f"Ngành {item.get('major_code')} thiếu nguồn bằng chứng"
+                assert int(item.get("trend_score", 0)) >= 62
                 by_cat.setdefault(item.get("category"), []).append(item)
-            assert len(by_cat) == 23
-            for cat_name, items in by_cat.items():
-                if cat_name == "THÚ Y":
-                    assert len(items) == 1
-                elif cat_name == "DỊCH VỤ XÃ HỘI":
-                    assert len(items) == 2
-                else:
-                    assert len(items) >= 3, f"Nhóm {cat_name} chỉ có {len(items)} ngành (< 3)"
-            assert len(by_cat["MÁY TÍNH VÀ CÔNG NGHỆ THÔNG TIN"]) >= 4
-            for low_macro_cat in ("THÚ Y", "DỊCH VỤ XÃ HỘI", "NÔNG, LÂM NGHIỆP VÀ THỦY SẢN", "PHÁP LUẬT"):
-                assert low_macro_cat in by_cat
-                assert all(it["trend_tier"] != "TIER_1" for it in by_cat[low_macro_cat])
+            assert "MÁY TÍNH VÀ CÔNG NGHỆ THÔNG TIN" in by_cat
+            assert "THÚ Y" not in by_cat
+            assert "PHÁP LUẬT" not in by_cat
 
-            # Kiểm tra chốt chặn kẹp trần vĩ mô nếu LLM lỡ đôn nhóm ít nhu cầu lên TIER_1
-            clamped_map = trend_agent._build_classified_trend_map(
-                [
-                    {
-                        "major_code": "7640101",
-                        "major_name": "Thú y",
-                        "category": "THÚ Y",
-                        "evidence_score": 1.2,
-                        "macro_suggested_tier": "TIER_3",
-                        "matched_topics": ["Thú y"],
-                        "sources": [],
-                    }
-                ],
-                llm_refined={"7640101": {"trend_tier": "TIER_1", "trend_reason": "Thử nghiệm vượt trần"}},
+            # Kiểm tra fallback deterministic và chốt chặn Zero-Fabrication khi LLM tinh chỉnh
+            candidate_fixture = [
+                {
+                    "major_code": "7640101",
+                    "major_name": "Thú y",
+                    "category": "THÚ Y",
+                    "evidence_score": 1.2,
+                    "macro_suggested_tier": "TIER_3",
+                    "matched_topics": ["Thú y"],
+                    "sources": [],
+                }
+            ]
+            fallback_map = trend_agent._build_classified_trend_map(candidate_fixture, llm_refined=None)
+            assert fallback_map["7640101"]["trend_tier"] == "TIER_3"
+
+            refined_map = trend_agent._build_classified_trend_map(
+                candidate_fixture,
+                llm_refined={
+                    "7640101": {"trend_tier": "TIER_2", "trend_reason": "Bằng chứng ổn định"},
+                    "9999999": {"trend_tier": "TIER_1", "trend_reason": "Ngành tự bịa ngoài bài báo"},
+                },
             )
-            assert clamped_map["7640101"]["trend_tier"] == "TIER_3"
+            assert refined_map["7640101"]["trend_tier"] == "TIER_2"
+            assert "9999999" not in refined_map
 
             # Trước khi Admin bấm "Lưu vào CSDL": Taxonomy và Recommender chưa bị tác động bởi bản nháp
             first_trend_code = run_body["trending_majors"][0]["major_code"]

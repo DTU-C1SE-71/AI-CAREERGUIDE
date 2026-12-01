@@ -306,6 +306,9 @@ async def test_email_service_fails_closed_in_production_without_provider(monkeyp
     from app.core.email_service import send_otp_email
 
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "MAIL_WEBHOOK_URL", "")
+    monkeypatch.setattr(settings, "MAIL_WEBHOOK_SECRET", "")
+    monkeypatch.setattr(settings, "BREVO_API_KEY", "")
     monkeypatch.setattr(settings, "RESEND_API_KEY", "")
     monkeypatch.setattr(settings, "SMTP_HOST", "")
     monkeypatch.setattr(settings, "SMTP_USER", "")
@@ -322,6 +325,9 @@ async def test_email_service_falls_back_from_smtp_to_resend_and_surfaces_resend_
     from app.core import email_service
 
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "MAIL_WEBHOOK_URL", "")
+    monkeypatch.setattr(settings, "MAIL_WEBHOOK_SECRET", "")
+    monkeypatch.setattr(settings, "BREVO_API_KEY", "")
     monkeypatch.setattr(settings, "SMTP_HOST", "smtp.gmail.com")
     monkeypatch.setattr(settings, "SMTP_USER", "sender@gmail.com")
     monkeypatch.setattr(settings, "SMTP_PASSWORD", "app-password")

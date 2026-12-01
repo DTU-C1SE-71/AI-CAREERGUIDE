@@ -4,7 +4,7 @@ import pytest
 from app.schemas.recommender import RecommendationRequest
 from app.services.recommender.subfacet_gate import evaluate_subfacet_gate, extract_item_ratings
 from app.services.recommender.service import (
-    build_two_tier_funnel_from_items,
+    build_two_tier_funnel_payload,
     calculate_3pillar_recommendations,
 )
 
@@ -93,7 +93,7 @@ async def test_e2e_recommender_never_recommends_music_when_a4_is_1():
             f"Vetoed Music major {item.major_code} ({item.major_name}) leaked into Top 15!"
         )
 
-    funnel = build_two_tier_funnel_from_items(
+    funnel = build_two_tier_funnel_payload(
         result.recommendations,
         grade_level="Lớp 12",
         top_fields=5,

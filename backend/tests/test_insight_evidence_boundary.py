@@ -7,8 +7,10 @@ from fastapi import HTTPException
 
 from app.schemas.insight import StudentSkillAnalysisRequest
 from app.services.major_insight import service
-from app.services.gap_roadmap_engine.gap_engine import infer_mastered_skills_from_diagnostic_tests
-from app.services.gap_roadmap_engine.service import generate_static_fallback_roadmap, get_student_major_skill_gaps
+from app.services.recommender.gap_engine import (
+    infer_mastered_skills_from_diagnostic_tests,
+    get_student_major_skill_gaps,
+)
 
 
 @pytest.mark.anyio
@@ -63,13 +65,6 @@ def test_diagnostics_require_scale_and_honor_explicit_verdict():
         {"skill_code": "string", "is_passed": "true"},
     ]
     assert infer_mastered_skills_from_diagnostic_tests(cases) == {"passed", "scaled"}
-
-
-def test_roadmap_template_has_no_fabricated_sources():
-    result = generate_static_fallback_roadmap("7480101", "Khoa học máy tính")
-    assert result["reference_materials"] == []
-    assert result["source_url"] == ""
-    assert "chưa" in result["source_title"]
 
 
 @pytest.mark.anyio

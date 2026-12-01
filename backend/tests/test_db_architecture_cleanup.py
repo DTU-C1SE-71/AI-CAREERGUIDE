@@ -24,7 +24,6 @@ from app.models.assessment import (
 from app.models.identity import User, UserRole
 from app.models.insight import MajorExplanationInsight, MajorInsight, StudentSkillInsight
 from app.models.recommender import RecommendationSnapshot
-from app.models.roadmap import MajorRoadmap, StudentRoadmapProgress
 from app.models.taxonomy import Career, Major, MajorSubjectBlock, SubjectBlock
 from app.schemas.insight import AspirationAIAnalysisRequest, StudentSkillAnalysisRequest
 from app.services.major_insight import service as insight_service
@@ -135,15 +134,17 @@ async def cleanup_env(tmp_path):
         await engine.dispose()
 
 
-def test_orm_metadata_has_exact_26_tables():
+def test_orm_metadata_has_exact_24_tables():
     tables = set(Base.metadata.tables.keys())
-    assert len(tables) == 26
+    assert len(tables) == 24
     for removed in (
         "student_assessments",
         "student_grades",
         "recommendation_histories",
         "ai_runtime_config",
         "ai_config_audit",
+        "major_roadmaps",
+        "student_roadmap_progress",
     ):
         assert removed not in tables
     for kept_group_b in (
@@ -151,8 +152,6 @@ def test_orm_metadata_has_exact_26_tables():
         "skill_prerequisites",
         "major_skills",
         "student_diagnostic_tests",
-        "major_roadmaps",
-        "student_roadmap_progress",
         "knowledge_embeddings",
         "staging_records",
         "careers",
@@ -321,19 +320,6 @@ async def test_purge_old_major_catalog_deletes_explanations_and_preserves_genera
                 weaknesses=[],
                 skill_gaps=[],
             ),
-            MajorRoadmap(
-                major_code="7480101",
-                title="Lộ trình CNTT",
-                version="1.0",
-                roadmap_data={},
-                is_fallback=False,
-            ),
-            StudentRoadmapProgress(
-                user_id=student_id,
-                major_code="7480101",
-                current_step=1,
-                completed_milestones=[],
-            ),
         ])
         await db.commit()
 
@@ -344,8 +330,6 @@ async def test_purge_old_major_catalog_deletes_explanations_and_preserves_genera
         assert (await db.execute(select(Major))).scalars().all() == []
         assert (await db.execute(select(MajorInsight))).scalars().all() == []
         assert (await db.execute(select(MajorExplanationInsight))).scalars().all() == []
-        assert (await db.execute(select(MajorRoadmap))).scalars().all() == []
-        assert (await db.execute(select(StudentRoadmapProgress))).scalars().all() == []
 
         remaining_skills = (await db.execute(select(StudentSkillInsight))).scalars().all()
         assert {r.insight_scope for r in remaining_skills} == {"GENERAL", "ASPIRATION_AI"}

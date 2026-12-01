@@ -13,14 +13,11 @@ from app.core.config import settings
 def mock_openai_key_in_tests(monkeypatch):
     monkeypatch.setattr(settings, "OPENAI_API_KEY", "")
 from app.models.staging import StagingRecord, StagingStreamType, StagingStatus
-from app.models.roadmap import MajorRoadmap
 from app.models.vector import KnowledgeEmbedding
 from app.models.identity import User, UserRole
 from app.schemas.staging import StagingRecordUpdate, StagingRecordReview
 from app.schemas.rag import (
     ExtractedRoadmapPayload,
-    GuidancePersonalizationRequest,
-    GuidancePersonalizationResponse,
     SemanticSearchRequest
 )
 
@@ -35,11 +32,8 @@ from app.services.llamaindex_rag_orchestrator.hitl_governance import (
 )
 from app.services.llamaindex_rag_orchestrator.guidance_rag import (
     sanitize_pii,
-    build_fallback_personalized_schedule,
-    personalize_guidance,
     semantic_search_chunks
 )
-from app.services.gap_roadmap_engine.service import generate_static_fallback_roadmap
 
 
 
@@ -195,7 +189,7 @@ class TestHITLGovernance:
         assert updated.source_title == SOURCE_TITLE and updated.status == StagingStatus.PENDING
 
     @pytest.mark.asyncio
-    async def test_review_approval_publishes_to_major_roadmaps_and_vector(self, ai_runtime_db, stubs, monkeypatch):
+    async def test_review_approval_publishes_to_vector_store(self, ai_runtime_db, stubs, monkeypatch):
         db = ai_runtime_db
         a, _ = stubs
         await seed_major(db)
@@ -207,9 +201,7 @@ class TestHITLGovernance:
         assert reviewed.status == StagingStatus.APPROVED
         assert reviewed.reviewed_by == admin.id
         assert reviewed.review_notes == "Đã đối chiếu nguồn tổng hợp."
-        roadmap = (await db.execute(select(MajorRoadmap))).scalar_one()
         embeddings = (await db.execute(select(KnowledgeEmbedding))).scalars().all()
-        assert roadmap.is_fallback is False
         assert len(embeddings) >= 3
         for embedding in embeddings:
             assert len(embedding.embedding) == 1536
@@ -217,79 +209,18 @@ class TestHITLGovernance:
         assert len(a.received) == len(embeddings)
 
     @pytest.mark.asyncio
-    async def test_review_rejection_does_not_publish_roadmap(self, ai_runtime_db):
+    async def test_review_rejection_does_not_publish_vectors(self, ai_runtime_db):
         db = ai_runtime_db
         await seed_major(db)
         admin = await seed_admin(db)
         record = await seed_staging(db)
         reviewed = await review_and_publish_staging_record(db, record.id, admin, StagingRecordReview(status=StagingStatus.REJECTED, review_notes="Nội dung chưa đủ bằng chứng."))
         assert reviewed.status == StagingStatus.REJECTED
-        assert not (await db.execute(select(MajorRoadmap))).scalars().all()
         assert not (await db.execute(select(KnowledgeEmbedding))).scalars().all()
 
 
 # =========================================================================
-# 6. GUIDANCE RAG, TIMEOUT & GRACEFUL STATIC FALLBACK (NFR01, NFR05)
-# =========================================================================
-
-class TestGuidanceRAGAndFallback:
-    def test_static_fallback_template_generation(self):
-        template = generate_static_fallback_roadmap("7480201", "Công nghệ thông tin")
-        assert "milestones" in template
-        assert len(template["milestones"]) >= 3
-        assert "prerequisite_knowledge" in template
-        assert "target_skills" in template
-        assert "reference_materials" in template
-
-    @pytest.mark.anyio
-    async def test_unknown_major_is_rejected_before_personalization(self):
-        db = AsyncMock()
-        # Mock database returning no cached roadmap
-        mock_res1 = MagicMock()
-        mock_res1.scalar_one_or_none.return_value = None  # No MajorRoadmap
-        mock_res2 = MagicMock()
-        mock_res2.scalar_one_or_none.return_value = None  # No Major entry
-        db.execute.side_effect = [mock_res1, mock_res2]
-
-        req = GuidancePersonalizationRequest(
-            major_code="7480999",
-            user_id=uuid.uuid4(),
-            missing_skills=["Tư duy thuật toán", "Lập trình căn bản"],
-            weekly_hours_available=12
-        )
-        from fastapi import HTTPException
-        with pytest.raises(HTTPException) as error:
-            await personalize_guidance(db, req)
-        assert error.value.status_code == 404
-
-    @pytest.mark.asyncio
-    @patch("app.services.gap_roadmap_engine.service.get_student_major_skill_gaps", new_callable=AsyncMock, return_value={})
-    async def test_personalization_does_not_call_slow_llm(self, gaps, ai_runtime_db):
-        db = ai_runtime_db
-        await seed_major(db)
-        req = GuidancePersonalizationRequest(major_code="7480201", user_id=uuid.uuid4(), missing_skills=["Cơ sở dữ liệu"], weekly_hours_available=10)
-        with patch("app.services.ai_config.adapter.chat", side_effect=asyncio.TimeoutError) as provider:
-            response = await personalize_guidance(db, req)
-            provider.assert_not_called()
-        assert response.is_fallback is True
-        assert "mẫu khám phá" in response.personalization_summary
-        assert response.schedule and response.schedule[0].focus_skill != "Cơ sở dữ liệu"
-
-    @pytest.mark.asyncio
-    @patch("app.services.gap_roadmap_engine.service.get_student_major_skill_gaps", new_callable=AsyncMock, return_value={})
-    async def test_personalization_is_independent_of_provider_errors(self, gaps, ai_runtime_db):
-        db = ai_runtime_db
-        await seed_major(db)
-        req = GuidancePersonalizationRequest(major_code="7480201", user_id=uuid.uuid4(), missing_skills=["Cấu trúc dữ liệu"], weekly_hours_available=8)
-        with patch("app.services.ai_config.adapter.chat", side_effect=RuntimeError("Synthetic provider failure")) as provider:
-            response = await personalize_guidance(db, req)
-            provider.assert_not_called()
-        assert response.is_fallback is True
-        assert "mẫu khám phá" in response.personalization_summary
-
-
-# =========================================================================
-# 7. SECURITY & ARCHITECTURAL BOUNDARY ISOLATION (Table 6 Guardrails)
+# 6. SECURITY & ARCHITECTURAL BOUNDARY ISOLATION (Table 6 Guardrails)
 # =========================================================================
 
 class TestSecurityAndGuardrails:
@@ -299,19 +230,6 @@ class TestSecurityAndGuardrails:
         assert student.role == UserRole.STUDENT
         assert admin.role == UserRole.ADMIN
         assert student.role != UserRole.ADMIN
-
-    @pytest.mark.asyncio
-    async def test_cache_lookup_latency_is_under_one_second(self, ai_runtime_db):
-        import time
-        from app.services.gap_roadmap_engine.service import get_cached_major_roadmap
-        db = ai_runtime_db
-        await seed_major(db)
-        db.add(MajorRoadmap(major_code="7480201", title="Lộ trình CNTT", version="1.0-approved", is_fallback=False, roadmap_data=roadmap_payload()))
-        await db.commit()
-        start = time.perf_counter()
-        result = await get_cached_major_roadmap(db, "7480201")
-        assert time.perf_counter() - start < 1.0
-        assert result.major_code == "7480201" and result.is_fallback is False
 
 # =========================================================================
 # 7. AI EXPLANATION & AI COUNSELOR CHAT TESTS (FR06 & LAW 91/2025 COMPLIANCE)
@@ -441,8 +359,9 @@ class TestAIExplanationAndChatCounselor:
         matched = _match_model_record(models, "cx/gpt-6-luna")
         assert matched is not None
         caps = _parse_capabilities(matched)
-        assert caps["max_output_tokens"] == 128000
-        assert caps["context_window"] == 272000 and caps["max_context_chars"] == 1000000
+        assert caps["max_output_tokens"] == 4096
+        assert caps["context_window"] == 16384 and caps["max_context_chars"] == 32000
+        assert _parse_capabilities({"capabilities": {"maxOutput": 1024}})["max_output_tokens"] == 1024
         snapshot = await resolve_snapshot(ai_runtime_db, allow_unconfigured=True)
         with patch("app.services.ai_config.adapter.list_models", side_effect=AssertionError("No key must not call provider")) as listing:
             limits = await resolve_model_token_limits(snapshot)
