@@ -34,7 +34,7 @@
    - [6.7. Phễu 2 Tầng, Đa Dạng Hóa 40%, Xu Hướng & Khớp Nguyện Vọng](#67-phễu-2-tầng-đa-dạng-hóa-40-xu-hướng--khớp-nguyện-vọng)
    - [6.8. Cơ Sở Lý Thuyết Khoa Học & Quy Chuẩn Pháp Lý](#68-cơ-sở-lý-thuyết-khoa-học--quy-chuẩn-pháp-lý)
 7. [Hướng Dẫn Cài Đặt, Biến Môi Trường, Chạy Cục Bộ & Kiểm Thử](#7-hướng-dẫn-cài-đặt-biến-môi-trường-chạy-cục-bộ--kiểm-thử)
-8. [Nhật Ký Rà Soát Sai Lệch & Quy Hoạch Lưu Trữ Tài Liệu Cũ](#8-nhật-ký-rà-soát-sai-lệch--quy-hoạch-lưu-trữ-tài-liệu-cũ)
+8. [Nhật Ký Rà Soát & Hợp Nhất Tài Liệu](#8-nhật-ký-rà-soát--hợp-nhất-tài-liệu)
 
 ---
 
@@ -44,7 +44,7 @@
 - **Phạm vi kiểm tra trực tiếp:**
   - Toàn bộ mã nguồn Backend (`backend/app/main.py`, `backend/app/core/`, `backend/app/db/`, `backend/app/models/`, `backend/app/schemas/`, `backend/app/modules/assessment/`, 7 dịch vụ + module `ai_config` trong `backend/app/services/`, `backend/scripts/`, `backend/tests/` gồm `33` tệp `test_*.py`).
   - Toàn bộ mã nguồn Frontend (`frontend/package.json`, `frontend/index.html`, `frontend/vercel.json`, `frontend/vite.config.ts`, `frontend/public/`, `frontend/src/`, `frontend/tests/` gồm `5` tệp `*.test.ts`, `frontend/e2e/` gồm `4` tệp `*.spec.ts`).
-  - Hạ tầng triển khai & CI (`.github/workflows/ci.yml`, `docker-compose.yml`, `docker-compose.dev.yml`, `backend/Dockerfile`, `backend/railway.toml`, `.env.example`, `render.yaml`, `backend/Procfile`, `vercel.json`).
+  - Hạ tầng triển khai & CI (`.github/workflows/ci.yml`, `docker-compose.yml`, `docker-compose.dev.yml`, `backend/Dockerfile`, `backend/railway.toml`, `.env.example`, `frontend/vercel.json`, `vercel.json`).
   - Toàn bộ tài liệu Markdown hiện hữu trong repo nhằm phân tách giữa sự thật mã nguồn hiện tại và tài liệu lịch sử lỗi thời.
 
 ---
@@ -104,11 +104,8 @@
 | :---: | :--- | :--- | :--- |
 | **1** | **Tính năng Lộ trình học tập cá nhân hóa theo tuần (Chưa phát triển trong Capstone 1)** | Được **giới hạn ngoài phạm vi (Out-of-Scope) có chủ đích** ngay từ thiết kế Capstone 1 nhằm dồn toàn bộ nguồn lực vào chất lượng chẩn đoán XAI 3 Trụ cột, Danh mục 435 ngành theo Thông tư 74/2026/TT-BGDĐT, HITL Governance và Trợ lý AI Navi. Mã nguồn thử nghiệm lộ trình cũ đã được gỡ bỏ sạch ở cả FE & BE (không phải tính năng làm dở hay bỏ ngang). | Sẽ được thiết kế và phát triển trọn vẹn ở các phiên bản tương lai (với lộ trình học tập theo học kỳ/kỹ năng thực chứng và theo dõi tiến độ). |
 | **2** | **Số `435` viết cứng trên một số nhãn FE & `?limit=1000`**<br>`Dashboard.tsx`, `Login.tsx`, `AIChatAdvisor.tsx`, `index.html`, `MajorsCatalog.tsx:36` | Một số nhãn UI/meta vẫn ghi `"435 ngành"` thay vì đọc động từ `/taxonomy/catalog-stats`; `MajorsCatalog.tsx` fetch 1 trang `?limit=1000`. | Đồng bộ đếm động từ `catalog-stats` và dùng `loadCatalogPages` phân trang khi danh mục vượt 1000 ngành. |
-| **3** | **Middleware ghi log chưa gắn vào `app`**<br>`backend/app/middleware/logging.py:10`, `backend/app/main.py` | `RequestLoggingMiddleware` (thêm header `X-Process-Time-Ms`) đã cài đặt nhưng chưa được gọi `app.add_middleware(...)` trong `main.py`. | Gắn middleware vào `main.py` hoặc dọn bỏ nếu không dùng. |
-| **4** | **Docstring/tên alias legacy còn giữ để tương thích ngược**<br>`backend/app/modules/assessment/models.py`, `backend/app/models/taxonomy.py`, `backend/app/schemas/taxonomy.py`, `backend/app/services/taxonomy/router.py:82` | Các docstring/comment ở `assessment/models.py` (`:23,26-27,31,71,89,117,224,239-240`) đã được đồng bộ sang `PA3-10 v2.0` (`10` câu, `xp_earned=1200`). Một số định danh legacy như `POST /taxonomy/sync-tt09` (thực tế đồng bộ dữ liệu TT74/2026) hoặc tên file `assessment_questions_v1_8.json` vẫn giữ để tránh phá vỡ hợp đồng gọi API/script cũ. | Giữ alias tương thích ngược trong Capstone 1; xem xét đổi tên ở kỳ bảo trì API v2. |
-| **5** | **Một số file & gói NPM mồ côi không còn dùng ở UI**<br>`ModelQuickSelect.tsx`, `constants/aiModels.ts`, `frontend/package.json` | Còn 6 gói npm cũ (`jspdf`, `html2canvas`, `xlsx`, `pngjs`, `@xyflow/react`, `@tanstack/react-query`) chưa gỡ khỏi `package.json`, kèm 24 warning `oxlint`. | Gỡ bỏ các gói không sử dụng trong đợt bảo trì tối ưu bundle. |
-| **6** | **`TrendAgentPanel.tsx` bỏ qua bước duyệt nháp**<br>`frontend/src/components/admin/TrendAgentPanel.tsx:226` | FE gửi cứng `auto_save: true` khi gọi `POST /trend-agent/run`, bỏ qua cơ chế lưu nháp (`auto_save=False`, `pending_save: true`). | Cho phép chọn `auto_save: false` để Admin duyệt nháp trước khi bấm Lưu. |
-| **7** | **Tồn tại file cấu hình hạ tầng legacy**<br>`render.yaml`, `backend/Procfile` | Vẫn còn file Render/Heroku cũ song song với luồng triển khai chuẩn (Vercel FE `frontend/vercel.json` / `vercel.json` → Railway BE `backend/railway.toml`). | Đánh dấu legacy rõ ràng (hoặc gỡ khi kết thúc dự án) để tránh nhầm lẫn khi deploy. |
+| **3** | **Docstring/tên alias legacy còn giữ để tương thích ngược**<br>`backend/app/modules/assessment/models.py`, `backend/app/models/taxonomy.py`, `backend/app/schemas/taxonomy.py`, `backend/app/services/taxonomy/router.py:82` | Các docstring/comment ở `assessment/models.py` (`:23,26-27,31,71,89,117,224,239-240`) đã được đồng bộ sang `PA3-10 v2.0` (`10` câu, `xp_earned=1200`). Một số định danh legacy như `POST /taxonomy/sync-tt09` (thực tế đồng bộ dữ liệu TT74/2026) hoặc tên file `assessment_questions_v1_8.json` vẫn giữ để tránh phá vỡ hợp đồng gọi API/script cũ. | Giữ alias tương thích ngược trong Capstone 1; xem xét đổi tên ở kỳ bảo trì API v2. |
+| **4** | **`TrendAgentPanel.tsx` bỏ qua bước duyệt nháp**<br>`frontend/src/components/admin/TrendAgentPanel.tsx:226` | FE gửi cứng `auto_save: true` khi gọi `POST /trend-agent/run`, bỏ qua cơ chế lưu nháp (`auto_save=False`, `pending_save: true`). | Cho phép chọn `auto_save: false` để Admin duyệt nháp trước khi bấm Lưu. |
 
 ### 3.4. Nhóm 4 — Đã Loại Bỏ / Ngừng Áp Dụng Trong Phiên Bản Hiện Tại
 
@@ -168,17 +165,15 @@ Các thành phần dưới đây **KHÔNG CÒN tồn tại** trong mã nguồn v
 | | TypeScript / Vite / `@vitejs/plugin-react` | `~6.0.3` / `^8.3.4` (`v8.3.5` thực chạy) / `^6.1.2` | `tsconfig.app.json` target `es2023` |
 | | React Router DOM | `^7.18.4` | Import từ `react-router` & `react-router-dom` |
 | | Tailwind CSS & `@tailwindcss/vite` | `^4.3.4` | Hệ màu chủ đạo Sky (`#0284c7`) + Slate |
-| | Recharts / Framer Motion / Motion / Lucide | `^3.10.1` / `^14.9.1` / `^14.7.1` / `^1.61.0` | Biểu đồ Radar, hiệu ứng chuyển cảnh |
+| | Recharts / Framer Motion / Lucide | `^3.10.1` / `^14.9.1` / `^1.61.0` | Biểu đồ Radar, hiệu ứng chuyển cảnh |
 | | `react-markdown` / `remark-gfm` / `@react-oauth/google` | `^10.1.0` / `^4.0.1` / `^0.13.5` | Render Markdown câu trả lời Navi & Google Login |
 | | `oxlint` / `@playwright/test` / `@types/node` | `^1.88.0` / `^1.65.1` / `^24.19.2` | Unit test dùng `node --experimental-strip-types --test` |
-| *Gói FE mồ côi* | `@tanstack/react-query`, `jspdf`, `html2canvas`, `xlsx`, `pngjs`, `@xyflow/react` | `^5.104.5`, `^4.2.1`, `^1.4.1`, `^0.18.5`, `^7.0.0`, `^12.12.1` | Còn khai báo trong `package.json` nhưng không còn được mã nguồn hoạt động sử dụng. |
-| **Backend Core** (`backend/requirements.txt`, 22 gói) | Python / FastAPI / Uvicorn | `3.11` (`python:3.11-slim` Docker) / `>=0.111.0` / `>=0.30.0` | `backend/app/main.py` |
+| **Backend Core** (`backend/requirements.txt`, 19 gói) | Python / FastAPI / Uvicorn | `3.11` (`python:3.11-slim` Docker) / `>=0.111.0` / `>=0.30.0` | `backend/app/main.py` |
 | | Pydantic / `pydantic-settings` / `email-validator` | `>=2.7.0` / `>=2.2.1` / `>=2.0.0` | `hide_input_in_errors=True` |
 | | SQLAlchemy Async / `asyncpg` / `aiosqlite` / `pgvector` | `>=2.0.30` / `>=0.29.0` / `>=0.20.0` / `>=0.2.5` | Vector `1536` chiều |
 | | `argon2-cffi` / `pyjwt[crypto]` / `cryptography` | `>=23.1.0` / `>=2.8.0` / `>=43.0.0` | Argon2id + JWT HS256 + Fernet helper |
-| | `scipy` / `numpy` | `>=1.13.0` / `>=1.26.0` | Tính CDF chuẩn & ma trận toán học |
 | | `httpx` / `openai` / `tavily-python` | `>=0.27.0` / `>=1.30.0` / `>=0.3.3` | Gateway AI & tìm kiếm xu hướng |
-| | `openpyxl` / `pypdf` / `pytest` / `pytest-asyncio` | `>=3.1.0` / `>=4.0.0` / `>=8.2.0` / `>=0.23.0` | Nhập Excel, xử lý PDF & kiểm thử |
+| | `openpyxl` / `pytest` / `pytest-asyncio` | `>=3.1.0` / `>=8.2.0` / `>=0.23.0` | Nhập/xuất Excel & kiểm thử tự động |
 
 ### 5.2. Kiến Trúc Tổng Thể & Bản Đồ Router / Giao Diện
 
@@ -266,17 +261,17 @@ flowchart TD
   8. `20261128_008_db_architecture_cleanup`: Chuyển dữ liệu `student_assessments` → `student_assessment_submissions`, thêm `insight_scope` & cho phép `major_code` NULL trên `student_skill_insights`, thêm `submission_id` trên `recommendation_snapshots`, `ON DELETE RESTRICT` trên `student_assessment_responses.question_id`, khóa ngoại `major_code`, `UNIQUE` tổng hợp, `CHECK`, 8 index nóng, xóa 3 index thừa và **xóa 5 bảng cũ** (`student_assessments`, `student_grades`, `recommendation_histories`, `ai_runtime_config`, `ai_config_audit`).
   9. `20261129_009_remove_roadmap_tables`: Xóa 2 bảng lộ trình (`student_roadmap_progress`, `major_roadmaps`) khi gỡ bỏ mã nguồn lộ trình khỏi hệ thống.
 - **Dữ liệu hạt giống (Seeds):**
-  - `moet_taxonomy_active.json` & `moet_taxonomy_tt74.json`: **435** ngành cấp IV, **24** nhóm lĩnh vực, **77** nhóm 4 chữ số theo **Thông tư 74/2026/TT-BGDĐT** (*từ điển tham chiếu `GROUP_CIP_RIASEC` trong `tt74_reference.py` phủ 94 nhóm 4 chữ số; danh mục sẽ được Admin cập nhật trực tiếp qua nhập Excel khi Bộ GD&ĐT ban hành thông tư mới*).
+  - `moet_taxonomy_active.json`: **435** ngành cấp IV, **24** nhóm lĩnh vực, **77** nhóm 4 chữ số theo **Thông tư 74/2026/TT-BGDĐT** (*từ điển tham chiếu `GROUP_CIP_RIASEC` trong `tt74_reference.py` phủ 94 nhóm 4 chữ số; danh mục sẽ được Admin cập nhật trực tiếp qua nhập Excel khi Bộ GD&ĐT ban hành thông tư mới*).
   - `assessment_questions_v1_8.json`: Đặt nhãn `version: "2.0"`, bộ mã `RIASEC_COG_V2_10` gồm **30 câu RIASEC + 10 câu Tư duy nhận thức**.
 
 ### 5.4. Hạ Tầng Triển Khai, SEO & CI/CD
 
 | Môi trường | Nền tảng & Cấu hình thực tế | Ghi chú quan trọng |
 | :--- | :--- | :--- |
-| **Production (Hiện hành)** | **Frontend:** Vercel (`https://aicareerguide.tech`, `frontend/vercel.json` & `vercel.json` proxy `/api/(.*)` → `https://ai-careerguide-backend-production.up.railway.app/api/$1` và SPA fallback).<br>**Backend:** Railway (`backend/railway.toml`, builder `DOCKERFILE`, khởi chạy `python scripts/init_db.py && uvicorn app.main:app`, healthcheck `/health/db` timeout 120s).<br>**Database:** Railway PostgreSQL **17** (`pgvector/pgvector:pg17`). | Đã thay thế hoàn toàn Render và Supabase trước đây. Tệp `render.yaml` và `backend/Procfile` chỉ còn tồn tại như tệp cấu hình legacy/dự phòng. |
+| **Production (Hiện hành)** | **Frontend:** Vercel (`https://aicareerguide.tech`, `frontend/vercel.json` & `vercel.json` proxy `/api/(.*)` → `https://ai-careerguide-backend-production.up.railway.app/api/$1` và SPA fallback).<br>**Backend:** Railway (`backend/railway.toml`, builder `DOCKERFILE`, khởi chạy `python scripts/init_db.py && uvicorn app.main:app`, healthcheck `/health/db` timeout 120s).<br>**Database:** Railway PostgreSQL **17** (`pgvector/pgvector:pg17`). | Đã thay thế hoàn toàn hạ tầng Render và Supabase trước đây. |
 | **Local / Docker** | `docker-compose.yml` (`careerguide-v9`): `db` (`pgvector/pgvector:pg16`, port `55432:5432`), `backend`, `frontend` (nginx port `80`). `docker-compose.dev.yml`: `--reload` & Vite `:5173`. Khi chạy thủ công không cấu hình Postgres, Backend tự dự phòng SQLite (`backend/app/db/careerguide_active.db`). | Xem [Mục 7](#7-hướng-dẫn-cài-đặt-biến-môi-trường-chạy-cục-bộ--kiểm-thử). |
 | **SEO / Google Search Console** | `frontend/public/google8e349acc07ad1d88.html`, `robots.txt` (chặn `/admin/`, `/api/`, `/login/callback`), `sitemap.xml` (`/` & `/assessment`), `frontend/index.html` (`lang="vi"`, canonical, OpenGraph `vi_VN`, Twitter Card, JSON-LD `@graph` `WebSite` + `WebApplication`). | Headers `Cache-Control: public, max-age=3600` cho `robots.txt` và `sitemap.xml` trong `frontend/vercel.json`. |
-| **GitHub Actions CI** | `.github/workflows/ci.yml` chạy khi push/PR vào `[main, develop]`: job `frontend-build` (`npx tsc -b --noEmit --pretty false`, `npm test`, `npm run lint`, `npm run build`) và job `backend-test` (`compileall` + `python -m pytest backend/tests -v --tb=short`). | Bao phủ toàn bộ 33 tệp test Backend và đầy đủ bộ kiểm tra Frontend. |
+| **GitHub Actions CI** | `.github/workflows/ci.yml` chạy khi push/PR vào `[main, develop]`: job `frontend-build` (Node.js `22`, chạy `npx tsc -b --noEmit --pretty false`, `npm test`, `npm run lint`, `npm run build`) và job `backend-test` (Python `3.11`, chạy `compileall` + `python -m pytest backend/tests -v --tb=short`). | Bao phủ toàn bộ 33 tệp test Backend và đầy đủ bộ kiểm tra Frontend. |
 
 ---
 
@@ -396,7 +391,7 @@ $$S_{\text{base}}(u, m) = w_R \cdot S_{\text{RIASEC}}(u, m) + w_A \cdot S_{\text
 
 ### 7.1. Yêu cầu tiên quyết & Biến môi trường cốt lõi
 
-- **Công cụ:** Python `3.11` (hoặc `3.12`), Node.js `20+`, Docker Desktop (tùy chọn cho PostgreSQL + `pgvector`).
+- **Công cụ:** Python `3.11` (hoặc `3.12`), Node.js `22+`, Docker Desktop (tùy chọn cho PostgreSQL + `pgvector`).
 - **Thiết lập `.env`:** Sao chép `.env.example` → `.env` ở thư mục gốc. Các biến chính:
   - *Hệ thống & DB:* `ENVIRONMENT` (`development` | `production`), `DATABASE_URL` (`postgresql+asyncpg://...`), `CORS_ORIGINS`.
   - *Bảo mật & Xác thực:* `SECRET_KEY` (production bắt buộc `≥ 32` ký tự ngẫu nhiên khác mặc định), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`.
@@ -460,19 +455,8 @@ python -m pytest -v --tb=short
 
 ---
 
-## 8. Nhật Ký Rà Soát Sai Lệch & Quy Hoạch Lưu Trữ Tài Liệu Cũ
+## 8. Nhật Ký Rà Soát & Hợp Nhất Tài Liệu
 
-Trong đợt rà soát và hợp nhất (`01/12/2026`), các tài liệu Markdown lịch sử đã được trích lọc tri thức còn giá trị vào tài liệu này; những tài liệu lịch sử chung được di chuyển vào `docs/archive/` (tracked trên Git), còn nhật ký nội bộ và báo cáo nhị phân được giữ cục bộ qua `.gitignore`:
+Các ghi chú kỹ thuật, bản kế hoạch/prompt kiểm toán lịch sử và README phân tách cũ đã được trích lọc toàn bộ tri thức còn hiệu lực vào [README.md](../README.md) và tài liệu này (`docs/AI_CAREERGUIDE_SYSTEM_DOCUMENTATION.md`), đồng thời gỡ khỏi kho Git trong đợt làm gọn mã nguồn nhằm giữ cấu trúc kho tinh gọn, không trùng lặp.
 
-| Tài liệu cũ (Đường dẫn gốc) | Vị trí & Trạng thái Git | Sai lệch chính đã hiệu chỉnh | Tri thức lịch sử đã hợp nhất |
-| :--- | :--- | :--- | :--- |
-| `README.md` | **Cập nhật tại chỗ (Tracked)** | Đồng bộ `PA3-10 v2.0` (`10` câu), `43 nghề nghiệp phổ biến ánh xạ mã ngành Bộ GD&ĐT`, `Vite ^8.3.4`, `29/29` unit tests, mốc Capstone `28/07 – 26/12/2026` (4 Sprint `14/09 – 12/12/2026`) và vai trò 5 thành viên `C1SE.71`. | Tổng quan dự án, liên kết Production, thông tin nhóm C1SE.71, Git Flow & liên kết về tài liệu này. |
-| `backend/README.md` | `docs/archive/backend_README.md` (**Tracked**) | Sửa "6 dịch vụ / 108 ngành" thành 8 dịch vụ + `modules/assessment` & 435 ngành TT74/2026. | Quy ước cấu trúc Backend & điểm vào Swagger `/docs`. |
-| `frontend/README.md` | `docs/archive/frontend_README.md` (**Tracked**) | Sửa danh sách route cũ (`RoadmapView`, 1 trang Admin) thành 5 trang `/admin/*`, `MajorsCatalog`, `AIChatAdvisor`. | Cấu trúc thư mục `frontend/src/` và lệnh `npm`. |
-| `docs/ENGINEERING_NOTES.md` | `docs/archive/ENGINEERING_NOTES.md` (**Tracked**) | Bỏ Render/Supabase/PG16 5 migrations, `COG_1..8`, `44` nghề, `stream_a_ingest.py`, sửa mô tả giới tính HA-GAE. | Nguyên lý PA3 Sub-facet Veto Gate, lịch sử chuyển Trend Agent sang Zero-Fabrication, fallback Email OTP. |
-| `docs/handoffs/2026-11-19-before-chat-and-profile-updates.md` | `docs/archive/handoffs/2026-11-19-before-chat-and-profile-updates.md` (**Tracked**) | Bản nháp lịch sử trước khi cập nhật Chat & Profile (`COG_1..8`). | Giữ nguyên làm bằng chứng lịch sử. |
-| `docs/plans/*.md` (4 tệp) | `docs/archive/plans/*` (**Tracked**) | Số liệu pytest cũ (219/271), kiểm thử cũ, kế hoạch DB AI config cũ. | Hợp nhất thiết kế fail-closed của `readiness.py` và nguyên lý đồng nhất snapshot. |
-| `docs/prompts/*.md` (3 tệp) | `docs/archive/prompts/*` (**Tracked**) | Prompt kiểm toán lịch sử tham chiếu DB key reveal cũ. | Giữ nguyên làm vết kiểm toán. |
-| `PROJECT_LOG.md`, `docs/AUDIT_AND_HANDOFF_REPORT.md` | `docs/archive/PROJECT_LOG.md`, `docs/archive/AUDIT_AND_HANDOFF_REPORT.md` (**Local-only / Gitignored**) | Nhật ký vận hành nội bộ chứa đường dẫn máy cục bộ & ID dự án hạ tầng cũ. | Giữ cục bộ tham khảo qua `.gitignore`, không đưa lên Git. |
-
-- **Các tệp giữ nguyên cục bộ (không track Git qua `.gitignore`):** `C1SE.71_Phan_Chia_Source_Code_Git_5_Thanh_Vien.docx`, `docs/AI_CareerGuide_C1SE71_Bao_Cao_Test_Va_Thuat_Toan_v3.docx`, thư mục `document/` (`02_Project_Proposal`, `03_Project_and_Sprint_Plan`, ...) và các thư mục ghi chú/công cụ cục bộ (`.freebuff/`, `backups/`). Các tài sản công khai `frontend/public/` giữ nguyên trong repo.
+- **Các tệp nội bộ giữ nguyên cục bộ (không track Git qua `.gitignore`):** `C1SE.71_Phan_Chia_Source_Code_Git_5_Thanh_Vien.docx`, `docs/AI_CareerGuide_C1SE71_Bao_Cao_Test_Va_Thuat_Toan_v3.docx`, nhật ký vận hành cục bộ trong `docs/archive/`, thư mục `document/` (`02_Project_Proposal`, `03_Project_and_Sprint_Plan`, ...) và các thư mục công cụ cục bộ (`.freebuff/`, `backups/`). Các tài sản công khai `frontend/public/` cần thiết được giữ trong repo.

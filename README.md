@@ -38,7 +38,7 @@
 | Tầng hệ thống | Công nghệ & Phiên bản thực tế |
 | :--- | :--- |
 | **Frontend** (`frontend/package.json`) | React `19.3.1`, TypeScript `~6.0.3`, Vite `^8.3.4`, Tailwind CSS `^4.3.4`, React Router `^7.18.4`, Recharts `^3.10.1`, Framer Motion `^14.9.1`, `react-markdown`, `@react-oauth/google`, `oxlint`, Playwright |
-| **Backend** (`backend/requirements.txt`) | Python `3.11 / 3.12`, FastAPI `>=0.111.0`, SQLAlchemy `>=2.0.30` Async (`asyncpg` / `aiosqlite`), Pydantic `>=2.7.0`, `pgvector` (`1536` chiều), `argon2-cffi`, `PyJWT`, `scipy`, `numpy`, `httpx`, `openai`, `tavily-python`, `openpyxl`, `pypdf` |
+| **Backend** (`backend/requirements.txt`) | Python `3.11 / 3.12`, FastAPI `>=0.111.0`, SQLAlchemy `>=2.0.30` Async (`asyncpg` / `aiosqlite`), Pydantic `>=2.7.0`, `pgvector` (`1536` chiều), `argon2-cffi`, `PyJWT`, `httpx`, `openai`, `tavily-python`, `openpyxl` |
 | **Database & Migrations** | **8 Router API** · **25 bảng** (24 ORM models + `schema_migrations`), **4 ENUMs**, **9 migration có phiên bản** (`20261116_001` → `20261129_009`). Production dùng **Railway PostgreSQL 17 + `pgvector`**; cục bộ dùng Docker `pgvector:pg16` hoặc SQLite fallback. |
 | **Triển khai Production** | **Vercel** (Frontend `aicareerguide.tech` + `/api/*` rewrite) → **Railway** (Backend Docker container + PostgreSQL 17 `pgvector`) |
 
@@ -47,7 +47,7 @@
 ## 3. Hướng Dẫn Chạy Cục Bộ & Kiểm Thử (Quickstart)
 
 ### Yêu cầu môi trường
-* **Python** `3.11+` · **Node.js** `20+` · **Docker Desktop** (nếu chạy PostgreSQL + `pgvector` qua Compose; khi chạy thủ công không cấu hình Postgres, Backend tự dự phòng SQLite).
+* **Python** `3.11+` · **Node.js** `22+` · **Docker Desktop** (nếu chạy PostgreSQL + `pgvector` qua Compose; khi chạy thủ công không cấu hình Postgres, Backend tự dự phòng SQLite).
 
 ### Cách 1: Docker Compose
 ```bash
@@ -99,7 +99,7 @@ python -m pytest -v --tb=short
 
 ## 4. Tài Liệu Hệ Thống & Nhóm Tác Giả (`C1SE.71`)
 
-* Chi tiết đầy đủ về **kiến trúc**, **9 AI Agent**, **bảng phân loại tính năng 4 nhóm**, **các lỗi/hạn chế đã biết kèm `file:line`**, **công thức toán học HA-GAE v3.1 / PA3-10 / Veto Gate**, **cấu hình ENV** và **nhật ký lưu trữ tài liệu cũ (`docs/archive/`)** được lưu duy nhất tại:
+* Chi tiết đầy đủ về **kiến trúc**, **9 AI Agent**, **bảng phân loại tính năng 4 nhóm**, **các lỗi/hạn chế đã biết kèm `file:line`**, **công thức toán học HA-GAE v3.1 / PA3-10 / Veto Gate** và **cấu hình ENV** được lưu duy nhất tại:
   👉 **[docs/AI_CAREERGUIDE_SYSTEM_DOCUMENTATION.md](./docs/AI_CAREERGUIDE_SYSTEM_DOCUMENTATION.md)**
 
 ### Nhóm tác giả — Capstone Team C1SE.71 (Duy Tan University)
