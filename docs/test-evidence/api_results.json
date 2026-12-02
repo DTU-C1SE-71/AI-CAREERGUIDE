@@ -1,0 +1,390 @@
+{
+  "run_at": "02/12/2026 18:08",
+  "results": [
+    {
+      "sheet": "SYSTEM",
+      "case": 1,
+      "name": "Health endpoint",
+      "result": "PASS",
+      "detail": "status=200 body={\"status\":\"healthy\",\"service\":\"AI CareerGuide Backend\",\"version\":\"1.0.0\",\"environment\":\"development\"}"
+    },
+    {
+      "sheet": "SYSTEM",
+      "case": 2,
+      "name": "Database health endpoint",
+      "result": "PASS",
+      "detail": "status=200 body={\"status\":\"connected\",\"database_engine\":\"postgresql\"}"
+    },
+    {
+      "sheet": "SYSTEM",
+      "case": 4,
+      "name": "Swagger UI available",
+      "result": "PASS",
+      "detail": "status=200 body=\n    <!DOCTYPE html>\n    <html>\n    <head>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <link type=\"text/css\" rel=\"stylesheet\""
+    },
+    {
+      "sheet": "AUTH",
+      "case": 3,
+      "name": "Registration invalid email format",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 8,
+      "name": "Registration full name shorter than 2",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 9,
+      "name": "Registration with already registered email",
+      "result": "PASS",
+      "detail": "status=409 body={\"detail\":\"Địa chỉ email này đã được đăng ký.\"}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 15,
+      "name": "OTP with invalid format",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 16,
+      "name": "Resend OTP inside the cooldown window",
+      "result": "PASS",
+      "detail": "lan 2 status=429"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 19,
+      "name": "Login with non-existent email",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Sai địa chỉ email hoặc mật khẩu.\"}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 20,
+      "name": "Login with empty fields",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 22,
+      "name": "Get current user with valid token",
+      "result": "PASS",
+      "detail": "status=200 body={\"id\":\"2df577e4-8bb3-4375-a9c5-595fc2ae9e43\",\"email\":\"admin@example.com\",\"full_name\":\"Admin Test\",\"name\":\"Admin Test\",\"role\":\"ADMIN\",\"is_active\":true,\"grade\":12"
+    },
+    {
+      "sheet": "AUTH",
+      "case": 23,
+      "name": "Get current user without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 3,
+      "name": "Forgot password invalid email",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 4,
+      "name": "Resend reset OTP inside cooldown",
+      "result": "PASS",
+      "detail": "lan1=200 lan2=429"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 9,
+      "name": "Update profile with valid data",
+      "result": "PASS",
+      "detail": "status=200 body={\"id\":\"2df577e4-8bb3-4375-a9c5-595fc2ae9e43\",\"email\":\"admin@example.com\",\"full_name\":\"Admin Test\",\"name\":\"Admin Test\",\"role\":\"ADMIN\",\"is_active\":true,\"grade\":12"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 10,
+      "name": "Update profile name shorter than 2",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 11,
+      "name": "Update profile without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 13,
+      "name": "Record a data-processing consent",
+      "result": "PASS",
+      "detail": "status=200 body={\"id\":\"e450ff06-1235-401c-bf0d-06fee5139443\",\"user_id\":\"2df577e4-8bb3-4375-a9c5-595fc2ae9e43\",\"consent_type\":\"DATA_PROCESSING\",\"policy_version\":\"v1.0-Law91/2025"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 14,
+      "name": "List own consents",
+      "result": "PASS",
+      "detail": "status=200 body=[{\"id\":\"e450ff06-1235-401c-bf0d-06fee5139443\",\"user_id\":\"2df577e4-8bb3-4375-a9c5-595fc2ae9e43\",\"consent_type\":\"DATA_PROCESSING\",\"policy_version\":\"v1.0-Law91/202"
+    },
+    {
+      "sheet": "PROFILE",
+      "case": 15,
+      "name": "Consent endpoints without token",
+      "result": "PASS",
+      "detail": "post=401 get=401"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 2,
+      "name": "Load active question set",
+      "result": "PASS",
+      "detail": "status=200 body={\"set_id\":\"3c292f77-e278-4035-bed9-b6c9ae4f608c\",\"set_code\":\"RIASEC_COG_V1_8\",\"version\":\"1.8\",\"title\":\"Bộ câu hỏi Đánh giá Sở thích & Thiên hướng Nhận thức chuẩ"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 13,
+      "name": "Save RIASEC without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 16,
+      "name": "RIASEC unsupported question code",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 17,
+      "name": "RIASEC payload with 61 answers",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 18,
+      "name": "RIASEC legacy alias codes map to canonical codes",
+      "result": "PASS",
+      "detail": "canonical={'R': 0.75, 'I': 0.75, 'A': 0.75, 'S': 0.75, 'E': 0.75, 'C': 0.75} alias={'R': 0.75, 'I': 0.75, 'A': 0.75, 'S': 0.75, 'E': 0.75, 'C': 0.75}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 20,
+      "name": "RIASEC direct vector mixed with raw answers",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 21,
+      "name": "RIASEC direct vector with invalid values",
+      "result": "PASS",
+      "detail": "value1.2=422 missing=422"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 22,
+      "name": "Cognitive preference with an invalid option",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "ASSESSMENT",
+      "case": 24,
+      "name": "Diagnostic check with score out of range",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "RECOMMEND",
+      "case": 10,
+      "name": "Recommend without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "RECOMMEND",
+      "case": 11,
+      "name": "Recommend with top_k = 0",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "RECOMMEND",
+      "case": 12,
+      "name": "Recommend with top_k = 501",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":{\"code\":\"DU_LIEU_KHONG_HOP_LE\",\"message\":\"Dữ liệu không hợp lệ. Kiểm tra các trường và gửi lại.\"}}"
+    },
+    {
+      "sheet": "RECOMMEND",
+      "case": 13,
+      "name": "Recommend with default top_k",
+      "result": "PASS",
+      "detail": "so_nganh=10 sap_xep_giam_dan=True thoi_gian=0.92s"
+    },
+    {
+      "sheet": "RECOMMEND",
+      "case": 22,
+      "name": "Dashboard overview data",
+      "result": "PASS",
+      "detail": "status=200 body={\"has_assessment\":true,\"has_academic_data\":true,\"user_name\":\"Admin Test\",\"gender\":\"Nam\",\"grade_level\":\"Lớp 12\",\"horizon_label\":\"Giai đoạn Nước rút Thực chiến (L"
+    },
+    {
+      "sheet": "CATALOG",
+      "case": 12,
+      "name": "List majors from the taxonomy API",
+      "result": "PASS",
+      "detail": "status=200 so_nganh=435"
+    },
+    {
+      "sheet": "CATALOG",
+      "case": 13,
+      "name": "Get a major by a valid code",
+      "result": "PASS",
+      "detail": "code=7140101 status=200"
+    },
+    {
+      "sheet": "CATALOG",
+      "case": 14,
+      "name": "Get a major by an unknown code",
+      "result": "PASS",
+      "detail": "status=404 body={\"detail\":\"Major with code INVALID not found in MOET Level-IV catalog.\"}"
+    },
+    {
+      "sheet": "CATALOG",
+      "case": 15,
+      "name": "List subject blocks and skills",
+      "result": "FAIL",
+      "detail": "blocks=200/18 skills=200/0"
+    },
+    {
+      "sheet": "ROADMAP",
+      "case": 1,
+      "name": "Get roadmap of a valid major",
+      "result": "PASS",
+      "detail": "status=200 body={\"id\":\"ddc7b515-f70e-5a12-8a3b-0ee98a27426b\",\"major_code\":\"7140101\",\"title\":\"Gợi ý khám phá ngành Giáo dục học\",\"version\":\"template-v2\",\"roadmap_data\":{\"milesto"
+    },
+    {
+      "sheet": "ROADMAP",
+      "case": 2,
+      "name": "Get roadmap of an unknown major",
+      "result": "PASS",
+      "detail": "status=404 body={\"detail\":\"Ngành không có trong danh mục đang hoạt động.\"}"
+    },
+    {
+      "sheet": "ROADMAP",
+      "case": 4,
+      "name": "Gap analysis without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "ROADMAP",
+      "case": 5,
+      "name": "Gap analysis for a student with saved data",
+      "result": "PASS",
+      "detail": "status=200 body={\"user_id\":\"2df577e4-8bb3-4375-a9c5-595fc2ae9e43\",\"major_code\":\"7140101\",\"major_name\":\"Giáo dục học\",\"mastered_skills\":[],\"suggested_foundation\":[\"SKILL_PRE_CAL"
+    },
+    {
+      "sheet": "ROADMAP",
+      "case": 8,
+      "name": "Personalized roadmap without token",
+      "result": "PASS",
+      "detail": "status=401 body={\"detail\":\"Not authenticated\"}"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 6,
+      "name": "List staging records by status",
+      "result": "PASS",
+      "detail": "so_ban_ghi=0"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 10,
+      "name": "Download the import template",
+      "result": "PASS",
+      "detail": "status=200 bytes=34173"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 12,
+      "name": "Import an unsupported file type",
+      "result": "PASS",
+      "detail": "status=422 body={\"detail\":\"Chỉ hỗ trợ tệp .xlsx hoặc .csv.\"}"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 13,
+      "name": "Import a file larger than 10 MB",
+      "result": "PASS",
+      "detail": "status=413 body={\"detail\":\"Tệp vượt quá giới hạn 10 MB.\"}"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 17,
+      "name": "View trend agent status",
+      "result": "PASS",
+      "detail": "status=200 body={\"status\":\"empty\",\"pending_save\":false,\"saved_to_db\":false,\"has_run\":false,\"trigger_mode\":\"MANUAL_ADMIN_ONLY\",\"last_run_at\":null,\"saved_at\":null,\"triggered_by\":"
+    },
+    {
+      "sheet": "ADMIN",
+      "case": 20,
+      "name": "Read AI configuration status (key masked)",
+      "result": "PASS",
+      "detail": "khong lo khoa"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 1,
+      "name": "Admin endpoints reject guests",
+      "result": "PASS",
+      "detail": "ma tra ve=[401, 401, 401]"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 3,
+      "name": "Admin endpoints accept admins",
+      "result": "PASS",
+      "detail": "status=200 body=[]"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 6,
+      "name": "SQL injection in the login form",
+      "result": "PASS",
+      "detail": "status=422"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 10,
+      "name": "JWT validity period about 24 hours",
+      "result": "PASS",
+      "detail": "con lai 24.0 gio"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 13,
+      "name": "Account enumeration is not possible",
+      "result": "PASS",
+      "detail": "login_giong_nhau=True forgot_email_la=200"
+    },
+    {
+      "sheet": "SECURITY",
+      "case": 14,
+      "name": "Request from a non-allowed origin",
+      "result": "PASS",
+      "detail": "allow-origin=None"
+    }
+  ]
+}
