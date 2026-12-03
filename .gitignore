@@ -112,3 +112,8 @@ scratch/
 /docs/AUDIT_AND_HANDOFF_REPORT.md
 /docs/archive/AUDIT_AND_HANDOFF_REPORT.md
 /docs/AI_CareerGuide_C1SE71_Bao_Cao_Test_Va_Thuat_Toan_v3.docx
+
+# Ghi chú QA & BA:
+# - Các file test nháp cục bộ (`script_*.py`, `check_*.py`) và tài liệu/báo cáo nội bộ
+#   được bỏ qua trên nhánh làm việc chính để tránh lẫn file tạm.
+# - Bằng chứng kiểm thử và báo cáo nghiệm thu lưu trữ trên nhánh riêng (vd: docs/test-evidence).
