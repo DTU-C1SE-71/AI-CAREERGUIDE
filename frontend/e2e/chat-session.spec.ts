@@ -14,6 +14,60 @@ async function seedAuthenticatedStudent(page: Page) {
   }, studentUser)
 }
 
+test("landing hides app navigation and Navi until the assessment opens", async ({ page }) => {
+  await page.route("**/api/**", route => route.fulfill({ json: {} }))
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto("/#ket-qua-mau")
+    await expect(page.getByRole("heading", { name: "Khám phá ngành học phù hợp với bạn", exact: true, level: 1 })).toBeVisible()
+    await expect(page.locator("aside")).toHaveCount(0)
+    await expect(page.getByRole("button", { name: "Mở thanh điều hướng" })).toHaveCount(0)
+    await expect(page.getByRole("button", { name: /^Mở Trợ lý Cố vấn AI/ })).toHaveCount(0)
+    await expect.poll(() => page.locator(".career-landing").evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      return bounds.left === 0 && bounds.width === document.documentElement.clientWidth
+    })).toBe(true)
+
+    await page.getByRole("link", { name: "Bắt đầu đánh giá", exact: true }).first().click()
+    await expect(page).toHaveURL(/\/assessment$/)
+    await expect(page.getByRole("button", { name: /^Mở Trợ lý Cố vấn AI/ })).toBeVisible()
+  }
+})
+
+test("landing headline animation starts when the hero becomes visible after a deep link reload", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" })
+  await page.route("**/api/**", route => route.fulfill({ json: {} }))
+  await page.addInitScript(() => {
+    document.addEventListener("animationstart", event => {
+      if (event.animationName !== "career-write-accent") return
+      const root = document.documentElement
+      root.dataset.headlineStarts = String(Number(root.dataset.headlineStarts ?? 0) + 1)
+    })
+  })
+
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveAttribute("data-headline-starts", "1")
+
+  await page.goto("/#ket-qua-mau")
+  const headline = page.locator("#career-hero-title")
+  const headlineBottom = () => headline.evaluate(element => element.getBoundingClientRect().bottom)
+  await expect.poll(headlineBottom).toBeLessThan(0)
+  await page.reload()
+  await expect.poll(headlineBottom).toBeLessThan(0)
+  const glyph = headline.locator(".career-hero-glyph").first()
+  await expect(glyph).toHaveCSS("animation-play-state", "paused")
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }))
+  await expect(page.locator("html")).toHaveAttribute("data-headline-starts", "1")
+  await expect(glyph).toHaveCSS("opacity", "1")
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await expect(glyph).toHaveCSS("animation-name", "none")
+  await expect(glyph).toHaveCSS("opacity", "1")
+})
+
 test("guest user sees login gate inside Navi chat drawer", async ({ page }) => {
   await page.route("**/api/**", async route => {
     const path = new URL(route.request().url()).pathname
@@ -26,7 +80,7 @@ test("guest user sees login gate inside Navi chat drawer", async ({ page }) => {
     }
   })
 
-  await page.goto("/")
+  await page.goto("/assessment")
   await page.getByRole("button", { name: /^Mở Trợ lý Cố vấn AI/ }).click()
   await expect(page.getByText("Vui lòng đăng nhập để trò chuyện với cố vấn AI.", { exact: true })).toBeVisible()
   await expect(page.getByLabel("Câu hỏi hướng nghiệp", { exact: true })).toHaveCount(0)
@@ -84,7 +138,7 @@ test("authenticated student probes connection, chats with Navi, and can retry on
     }
   })
 
-  await page.goto("/")
+  await page.goto("/assessment")
   await page.getByRole("button", { name: /^Mở Trợ lý Cố vấn AI/ }).click()
   const input = page.getByLabel("Câu hỏi hướng nghiệp", { exact: true })
   await expect(input).toBeVisible()

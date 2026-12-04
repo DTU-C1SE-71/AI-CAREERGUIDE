@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  BrainCircuit,
   ClipboardCheck,
   Compass,
   GraduationCap,
@@ -21,6 +20,7 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { Link, NavLink, useNavigate } from "react-router"
 import { useAuth } from "../../context/AuthContext"
+import { CareerGuideMark } from "../common/CareerGuideMark"
 import { UserProfileModal } from "../profile/UserProfileModal"
 
 interface SidebarProps {
@@ -219,12 +219,11 @@ function SidebarBody({
           to="/"
           onClick={onNavigate}
           className="flex h-[44px] w-full items-center overflow-hidden"
+          aria-label="AI CareerGuide"
           title={collapsed ? "AI CareerGuide" : undefined}
         >
           <span className="grid w-[46px] shrink-0 place-items-center">
-            <span className="relative grid size-[40px] place-items-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sm shadow-sky-600/20">
-              <BrainCircuit size={20} />
-            </span>
+            <CareerGuideMark className="drop-shadow-sm" />
           </span>
           <span
             aria-hidden={collapsed}
@@ -512,9 +511,7 @@ export function Sidebar({
           <Menu size={19} />
         </button>
         <Link to="/" className="flex items-center gap-2 text-sm font-extrabold">
-          <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white">
-            <BrainCircuit size={17} />
-          </span>
+          <CareerGuideMark size={32} />
           <span>
             AI Career<span className="text-sky-600">Guide</span>
           </span>

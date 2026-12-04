@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="276 195 700 700" fill="none">
+  <defs>
+    <linearGradient id="head" x1="556" y1="233" x2="698" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76def7"/>
+      <stop offset="1" stop-color="#3293ed"/>
+    </linearGradient>
+    <linearGradient id="body" x1="343" y1="340" x2="703" y2="765" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6bd0f5"/>
+      <stop offset=".62" stop-color="#4ca7f0"/>
+      <stop offset="1" stop-color="#358ce9"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="908" y1="317" x2="750" y2="663" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#87f2e7"/>
+      <stop offset="1" stop-color="#55d9e3"/>
+    </linearGradient>
+  </defs>
+  <circle cx="627" cy="318" r="106" fill="url(#head)"/>
+  <path fill="url(#wing)" d="M646 451
+    C758 432 861 377 931 285
+    C936 278 943 279 944 287
+    C965 438 868 559 755 666
+    C801 572 767 494 646 451Z"/>
+  <path fill="url(#body)" d="M338 296
+    C334 290 327 291 324 298
+    C280 396 324 493 400 546
+    C451 581 508 602 530 663
+    C552 722 532 796 502 872
+    C499 879 505 882 511 879
+    C611 831 698 749 727 678
+    C754 612 741 555 700 517
+    C661 480 603 459 537 435
+    C454 405 388 363 338 296Z"/>
+</svg>

@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
-  BrainCircuit,
   Check,
   CheckCircle2,
   Eye,
@@ -20,6 +19,7 @@ import {
 import { type FormEvent, useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { Button } from "../components/common/Button"
+import { CareerGuideMark } from "../components/common/CareerGuideMark"
 import { PROFILE_SETUP_STORAGE_KEY } from "../components/profile/UserProfileModal"
 import { useAuth } from "../context/AuthContext"
 import { authPost } from "../services/api"
@@ -560,9 +560,7 @@ export function Login() {
         {/* Left Branding Showcase Panel (desktop only) */}
         <div className="hidden border-r border-slate-200/80 bg-gradient-to-br from-sky-50 via-sky-50/50 to-cyan-50/70 p-10 lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-2xl bg-sky-600 text-white shadow-md shadow-sky-600/25">
-              <BrainCircuit size={22} />
-            </span>
+            <CareerGuideMark size={44} className="shrink-0" />
             <div>
               <span className="text-base font-black tracking-tight text-slate-900">
                 AI CareerGuide
@@ -611,9 +609,7 @@ export function Login() {
           <div className="w-full max-w-md">
             {/* Mobile Brand Header */}
             <div className="mb-6 flex items-center gap-2.5 font-black text-slate-900 lg:hidden">
-              <span className="grid size-9 place-items-center rounded-xl bg-sky-600 text-white shadow-sm">
-                <BrainCircuit size={18} />
-              </span>
+              <CareerGuideMark size={36} className="shrink-0" />
               <span className="text-lg">AI CareerGuide</span>
             </div>
 

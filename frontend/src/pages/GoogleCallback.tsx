@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion"
 import {
   AlertCircle,
-  BrainCircuit,
   CheckCircle2,
   LoaderCircle,
 } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router"
 import { Button } from "../components/common/Button"
+import { CareerGuideMark } from "../components/common/CareerGuideMark"
 import { PROFILE_SETUP_STORAGE_KEY } from "../components/profile/UserProfileModal"
 import { useAuth } from "../context/AuthContext"
 import { authPost } from "../services/api"
@@ -126,9 +126,7 @@ export function GoogleCallback() {
       <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-200/90 bg-white/85 p-8 text-center shadow-2xl shadow-sky-950/10 backdrop-blur-2xl sm:p-10">
         {/* Brand Header */}
         <div className="mb-6 flex items-center justify-center gap-2.5 font-black text-slate-900">
-          <span className="grid size-9 place-items-center rounded-xl bg-sky-600 text-white shadow-sm">
-            <BrainCircuit size={18} />
-          </span>
+          <CareerGuideMark size={36} />
           <span className="text-base tracking-tight">AI CareerGuide</span>
         </div>
 
