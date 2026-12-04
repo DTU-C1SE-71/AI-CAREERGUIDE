@@ -1,4 +1,6 @@
 fastapi>=0.111.0
+# FastAPI 0.165.1 passes positional arguments to get_logger that 1.46 rejects.
+opentelemetry-api>=1.44,<1.46
 uvicorn[standard]>=0.30.0
 pydantic[email]>=2.7.0
 email-validator>=2.0.0
