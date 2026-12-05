@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import {
   ArrowUp,
-  Bot,
+  BotMessageSquare,
   Brain,
   Check,
   ChevronDown,
@@ -1093,8 +1093,8 @@ export function AIChatAdvisor({ open, onClose }: AIChatAdvisorProps) {
             <header className="relative z-20 border-b border-slate-200/80 bg-white/85 px-4 py-3 backdrop-blur-md sm:px-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sm sm:size-10 sm:rounded-2xl">
-                    <Bot size={20} />
+                  <span className="navi-glass-mark grid size-9 shrink-0 place-items-center rounded-2xl sm:size-10">
+                    <BotMessageSquare size={20} strokeWidth={1.7} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-2">

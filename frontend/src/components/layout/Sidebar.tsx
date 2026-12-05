@@ -11,7 +11,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
+  BotMessageSquare,
   UserCheck,
   X,
 } from "lucide-react"
@@ -278,13 +278,10 @@ function SidebarBody({
           type="button"
           onClick={onOpenChat}
           title={collapsed ? "Trợ lý AI" : undefined}
-          className="group flex h-[44px] w-full cursor-pointer items-center overflow-hidden rounded-2xl border border-sky-200/80 bg-sky-50/75 font-bold text-sky-700 transition-colors duration-200 hover:border-sky-300 hover:bg-sky-100/70 active:scale-[0.985]"
+          className="navi-glass-mark group flex h-[44px] w-full cursor-pointer items-center overflow-hidden rounded-2xl font-bold transition-colors duration-200 hover:border-sky-400 active:scale-[0.985]"
         >
           <span className="grid w-[44px] shrink-0 place-items-center">
-            <Sparkles
-              size={17}
-              className="text-sky-600 transition-transform duration-200 group-hover:scale-110"
-            />
+            <BotMessageSquare size={18} strokeWidth={1.7} aria-hidden="true" className="transition-transform duration-200 group-hover:scale-110" />
           </span>
           <span
             aria-hidden={collapsed}
@@ -519,10 +516,10 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpenChat}
-          className="sidebar-icon-button"
+          className="sidebar-icon-button navi-glass-mark"
           aria-label="Mở cố vấn AI"
         >
-          <Sparkles size={18} className="text-sky-600" />
+          <BotMessageSquare size={19} strokeWidth={1.7} aria-hidden="true" />
         </button>
       </header>
 

@@ -556,7 +556,7 @@ export function Login() {
       <div className="pointer-events-none absolute bottom-0 left-1/3 size-72 rounded-full bg-blue-200/30 blur-3xl" />
 
       {/* Main Adaptive Auth Card Container */}
-      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200/90 bg-white/80 shadow-2xl shadow-sky-950/10 backdrop-blur-2xl lg:grid-cols-12">
+      <div className="glass-panel relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl lg:grid-cols-12">
         {/* Left Branding Showcase Panel (desktop only) */}
         <div className="hidden border-r border-slate-200/80 bg-gradient-to-br from-sky-50 via-sky-50/50 to-cyan-50/70 p-10 lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
           <div className="flex items-center gap-3">

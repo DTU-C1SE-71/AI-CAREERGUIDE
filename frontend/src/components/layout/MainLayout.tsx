@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion"
-import { MessageCircle } from "lucide-react"
+import { BotMessageSquare } from "lucide-react"
 import { lazy, Suspense, useEffect, useState } from "react"
 import { Outlet, ScrollRestoration, useLocation } from "react-router"
 const AIChatAdvisor = lazy(() => import("../../pages/AIChatAdvisor").then(module => ({ default: module.AIChatAdvisor })))
 import { Footer } from "./Footer"
 import { Sidebar } from "./Sidebar"
+import { CareerGlassFilters } from "../common/CareerGlassFilters"
 import { PROFILE_SETUP_STORAGE_KEY, UserProfileModal } from "../profile/UserProfileModal"
 import { useAIConnection } from "../../context/AIConnectionContext"
 import { useAuth } from "../../context/AuthContext"
@@ -63,6 +64,7 @@ export function MainLayout() {
 
   return (
     <div className="mesh-bg min-h-screen text-slate-900">
+      <CareerGlassFilters />
       <div className="mesh-blob mesh-blob-sky" />
       <div className="mesh-blob mesh-blob-blue" />
       <div className="mesh-blob mesh-blob-cyan" />
@@ -126,13 +128,13 @@ export function MainLayout() {
                 type="button"
                 onClick={openChat}
                 aria-label={`Mở Trợ lý Cố vấn AI (${aiStatusText})`}
-                className="group inline-flex h-[52px] items-center rounded-full bg-gradient-to-br from-sky-500 to-cyan-600 p-1.5 text-white shadow-lg shadow-sky-600/25 ring-1 ring-white/30 transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-xl hover:shadow-sky-600/35 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 motion-reduce:transition-none cursor-pointer select-none"
+                className="navi-glass-button group inline-flex h-[52px] items-center rounded-full p-1.5 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 motion-reduce:transition-none cursor-pointer select-none"
               >
                 <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] motion-reduce:transition-none">
                   <span className="overflow-hidden">
                     <span className="flex flex-col items-end whitespace-nowrap pl-3.5 pr-1.5 text-right opacity-0 translate-x-2 transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:opacity-100 group-hover:duration-200 group-hover:delay-75 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:duration-200 group-focus-visible:delay-75 motion-reduce:transition-none">
                       <span className="text-sm font-bold leading-tight">Trợ lý Cố vấn AI</span>
-                      <span className="text-[11px] font-medium leading-tight text-sky-100">
+                      <span className="text-[11px] font-medium leading-tight text-sky-900/85">
                         {aiStatusText}
                       </span>
                     </span>
@@ -140,9 +142,10 @@ export function MainLayout() {
                 </span>
                 <span className="grid size-10 shrink-0 place-items-center rounded-full">
                   <span className="relative inline-flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none">
-                    <MessageCircle size={21} />
+                    <BotMessageSquare size={23} strokeWidth={1.7} aria-hidden="true" />
                     <span
-                      className={`absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-sky-500 ${aiStatusDotClass}`}
+                      className={`absolute -right-1 -top-1 size-2.5 rounded-full border border-white shadow-xs ${aiStatusDotClass}`}
+                      aria-hidden="true"
                     />
                   </span>
                 </span>

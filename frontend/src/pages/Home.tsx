@@ -1,17 +1,24 @@
 import { motion, useInView, useReducedMotion } from "framer-motion"
 import type { Variants } from "framer-motion"
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, Compass,
-  GraduationCap, ListChecks, MessageCircle, Pause, Play, Plus, Search, Sparkles, Target,
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Brain, CircleHelp, Compass,
+  GraduationCap, ListChecks, Menu, MessageCircle, Pause, Play, Plus, Search, Sparkles, Target, X,
 } from "lucide-react"
 import type { CSSProperties, PointerEvent, ReactNode } from "react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { CareerGuideMark } from "../components/common/CareerGuideMark"
 import { PageContainer } from "../components/layout/PageContainer"
 import { requestJSON } from "../services/api"
 import { HeroParticleField } from "./HeroParticleField"
 import "./Home.css"
+
+const landingLinks = [
+  { href: "#about", label: "Cách chọn ngành", Icon: Compass },
+  { href: "#ket-qua-mau", label: "Giao diện", Icon: GraduationCap },
+  { href: "#video-demo", label: "Demo", Icon: Play },
+  { href: "#cau-hoi", label: "FAQ", Icon: CircleHelp },
+]
 
 const situations = [
   { step: "Sở thích", question: "Em thích nhiều thứ. Đâu là hướng đáng tìm hiểu trước?", Icon: Compass },
@@ -52,19 +59,39 @@ const questions = [
   },
 ]
 
-const sectionReveal: Variants = {
-  resting: { opacity: 0.85, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: "easeOut" } },
-}
+const revealEase = [0.36, 0.08, 0.32, 1] as const
 
 const titleReveal: Variants = {
-  resting: { opacity: 0.55, y: 18 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.68, ease: "easeOut" } },
+  resting: { opacity: 0, y: 22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 1.12, ease: revealEase } },
 }
 
 const copyReveal: Variants = {
-  resting: { opacity: 0.64, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { delay: 0.14, duration: 0.56, ease: "easeOut" } },
+  resting: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { delay: 0.2, duration: 1.04, ease: revealEase } },
+}
+
+const itemReveal: Variants = {
+  resting: { opacity: 0, y: 16 },
+  visible: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.16 + index * 0.12, duration: 1.06, ease: revealEase },
+  }),
+}
+
+const reflectionTitleReveal: Variants = {
+  resting: { opacity: 0, y: -22 },
+  visible: { opacity: 1, y: 0, transition: { duration: 1.12, ease: revealEase } },
+}
+
+const reflectionCardReveal: Variants = {
+  resting: (direction: number) => ({ opacity: 0, x: direction * 28 }),
+  visible: (direction: number) => ({
+    opacity: 1,
+    x: 0,
+    transition: { delay: direction < 0 ? 0.2 : 0.34, duration: 1.15, ease: revealEase },
+  }),
 }
 
 const headlineAccent = "phù hợp"
@@ -93,7 +120,6 @@ function Reveal({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
-      variants={sectionReveal}
       initial={reducedMotion ? false : "resting"}
       whileInView={reducedMotion ? undefined : "visible"}
       viewport={{ once: true, amount: 0.18 }}
@@ -133,7 +159,7 @@ function StudentSituations({ paused, onToggleMotion }: { paused: boolean; onTogg
         (!hover.matches || !list.matches(":hover")) &&
         !list.matches(":focus-within")) {
         if (list.scrollLeft !== lastScroll) position = list.scrollLeft
-        position = (position + delta * 0.041) % cycle
+        position = (position + delta * 0.026) % cycle
         list.scrollLeft = position
         lastScroll = list.scrollLeft
       }
@@ -143,8 +169,11 @@ function StudentSituations({ paused, onToggleMotion }: { paused: boolean; onTogg
     const visibility = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame)
       previous = 0
-      if (entry.isIntersecting) frame = requestAnimationFrame(advance)
-    })
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+        quietUntil.current = Math.max(quietUntil.current, performance.now() + 1100)
+        frame = requestAnimationFrame(advance)
+      }
+    }, { threshold: 0.4 })
     const size = new ResizeObserver(measure)
     size.observe(list)
     visibility.observe(list)
@@ -175,24 +204,41 @@ function StudentSituations({ paused, onToggleMotion }: { paused: boolean; onTogg
       <Reveal>
         <header className="career-section-row">
           <motion.h2 id="career-situations-title" variants={titleReveal}>Bạn đang băn khoăn điều gì?</motion.h2>
-          <div className="career-arrows">
+          <motion.div className="career-arrows" variants={copyReveal}>
             <button type="button" aria-label="Xem tình huống trước" aria-controls="career-situations" onClick={() => scrollSituations(-1)}><ArrowLeft size={19} aria-hidden="true" /></button>
             <button type="button" aria-label="Xem tình huống tiếp theo" aria-controls="career-situations" onClick={() => scrollSituations(1)}><ArrowRight size={19} aria-hidden="true" /></button>
-          </div>
+          </motion.div>
         </header>
-        <ul id="career-situations" ref={rail} className={`career-scenario-rail${loops ? " career-scenario-loop" : ""}`} aria-label="Những câu hỏi khi chọn ngành" tabIndex={0} onPointerDown={() => { quietUntil.current = performance.now() + 1800 }}>
+        <motion.ul
+          id="career-situations"
+          ref={rail}
+          className={`career-scenario-rail${loops ? " career-scenario-loop" : ""}`}
+          aria-label="Những câu hỏi khi chọn ngành"
+          tabIndex={0}
+          initial={reducedMotion ? false : "resting"}
+          whileInView={reducedMotion ? undefined : "visible"}
+          viewport={{ once: true, amount: 0.25 }}
+          onPointerDown={() => { quietUntil.current = performance.now() + 1800 }}
+        >
           {(loops ? [...situations, ...situations, ...situations] : situations).map(({ step, question, Icon }, index) => (
-            <li className="career-scenario" key={index} aria-hidden={index >= situations.length || undefined} style={{ "--career-card-phase": `${-(index % situations.length) * 0.9}s` } as CSSProperties}>
+            <motion.li
+              className="career-scenario"
+              key={index}
+              aria-hidden={index >= situations.length || undefined}
+              style={{ "--career-card-phase": `${-(index % situations.length) * 1.25}s` } as CSSProperties}
+              variants={itemReveal}
+              custom={index % situations.length}
+            >
               <div className="career-scenario-top"><span>{step}</span><Icon size={19} aria-hidden="true" /></div>
               <p>{question}</p>
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
         {loops && (
-          <button className="career-motion-toggle" type="button" onClick={onToggleMotion} aria-controls="career-hero career-situations career-product-screen">
+          <motion.button className="career-motion-toggle" type="button" variants={copyReveal} onClick={onToggleMotion} aria-controls="career-hero career-situations career-product-screen">
             {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
             {paused ? "Bật chuyển động" : "Tạm dừng chuyển động"}
-          </button>
+          </motion.button>
         )}
       </Reveal>
     </section>
@@ -253,7 +299,9 @@ function SampleExperience({ paused }: { paused: boolean }) {
           <motion.p variants={copyReveal}>Xem giao diện thật của AI CareerGuide qua một hồ sơ dùng dữ liệu minh họa.</motion.p>
         </header>
 
-        <div
+        <motion.div
+          className="career-preview-reveal"
+          variants={copyReveal}
           onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true) }}
           onPointerLeave={() => setHovered(false)}
           onPointerCancel={() => setHovered(false)}
@@ -289,7 +337,7 @@ function SampleExperience({ paused }: { paused: boolean }) {
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </Reveal>
     </section>
   )
@@ -342,6 +390,107 @@ function DemoVideo() {
   )
 }
 
+function LandingNavigation() {
+  const navRef = useRef<HTMLElement>(null)
+  const linksRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    linksRef.current?.querySelector("a")?.focus({ preventScroll: true })
+
+    function dismissOutside(event: globalThis.PointerEvent) {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+
+    function dismissWithEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return
+      event.preventDefault()
+      toggleRef.current?.focus({ preventScroll: true })
+      setMenuOpen(false)
+    }
+
+    const wideLayout = window.matchMedia("(min-width: 640px)")
+    const dismissOnResize = () => { if (wideLayout.matches) setMenuOpen(false) }
+    document.addEventListener("pointerdown", dismissOutside)
+    document.addEventListener("keydown", dismissWithEscape)
+    wideLayout.addEventListener("change", dismissOnResize)
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside)
+      document.removeEventListener("keydown", dismissWithEscape)
+      wideLayout.removeEventListener("change", dismissOnResize)
+    }
+  }, [menuOpen])
+
+  const MenuIcon = menuOpen ? X : Menu
+
+  return (
+    <div className="career-nav-shell">
+      <nav
+        ref={navRef}
+        className="career-local-nav"
+        aria-label="Điều hướng trong trang giới thiệu"
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+        }}
+      >
+        <a className="career-nav-brand" href="/" aria-label="AI CareerGuide, trang chủ"><CareerGuideMark size={36} /><strong>AI CareerGuide</strong></a>
+        <div ref={linksRef} id="career-nav-links" className="career-nav-links" data-open={menuOpen}>
+          {landingLinks.map(({ href, label, Icon }) => (
+            <a href={href} key={href} onClick={() => setMenuOpen(false)}>
+              <Icon size={17} strokeWidth={1.7} aria-hidden="true" />{label}
+            </a>
+          ))}
+        </div>
+        <Link to="/assessment" className="career-nav-cta">
+          <span className="career-nav-cta-label">Làm bài <ArrowUpRight size={14} aria-hidden="true" /></span>
+        </Link>
+        <button
+          ref={toggleRef}
+          type="button"
+          className="career-nav-menu"
+          aria-label="Mục lục"
+          aria-expanded={menuOpen}
+          aria-controls="career-nav-links"
+          onClick={() => setMenuOpen(value => !value)}
+        >
+          <MenuIcon size={21} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </nav>
+    </div>
+  )
+}
+
+function ReflectionSection({ majorCount }: { majorCount: number | null }) {
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <motion.section
+      className="career-landing-section career-reflection"
+      aria-labelledby="career-reflection-title"
+      initial={reducedMotion ? false : "resting"}
+      whileInView={reducedMotion ? undefined : "visible"}
+      viewport={{ once: true, amount: 0.25 }}
+    >
+      <motion.h2 id="career-reflection-title" className="career-center-title" variants={reflectionTitleReveal}>Từ gợi ý đến lựa chọn</motion.h2>
+      <div className="career-reflection-grid">
+        <motion.article className="career-note" custom={-1} variants={reflectionCardReveal}>
+          <span className="career-note-icon"><BookOpen size={19} aria-hidden="true" /></span>
+          <h3>So sánh các ngành bạn quan tâm</h3>
+          <p>Đọc mô tả và kỹ năng liên quan để phân biệt các ngành có tên gần giống nhau.</p>
+          {majorCount !== null && <p className="career-catalog-count">{majorCount.toLocaleString("vi-VN")} ngành trong danh mục</p>}
+        </motion.article>
+        <motion.article className="career-note" custom={1} variants={reflectionCardReveal}>
+          <span className="career-note-icon"><MessageCircle size={19} aria-hidden="true" /></span>
+          <h3>Hỏi Navi khi còn phân vân</h3>
+          <p>Trên trang đánh giá, bạn có thể mở Trợ lý Cố vấn AI để hỏi về nghề mình quan tâm và những kỹ năng cần tìm hiểu.</p>
+        </motion.article>
+      </div>
+    </motion.section>
+  )
+}
+
 export function Home() {
   const hero = useRef<HTMLElement>(null)
   const heroTitle = useRef<HTMLHeadingElement>(null)
@@ -349,6 +498,13 @@ export function Home() {
   const [introStarted, setIntroStarted] = useState(false)
   const [paused, setPaused] = useState(false)
   const [majorCount, setMajorCount] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const hash = window.location.hash
+    if (!landingLinks.some(link => link.href === hash)) return
+    // Restore the initial section before the hero's visibility observer can run.
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "instant" })
+  }, [])
 
   useEffect(() => {
     if (!heroTitleInView || introStarted) return
@@ -392,6 +548,7 @@ export function Home() {
 
   return (
     <div className="career-landing" data-motion-paused={paused}>
+      <LandingNavigation />
       <section id="career-hero" ref={hero} className="career-hero career-hero-intro" data-intro-started={introStarted} aria-labelledby="career-hero-title">
         <div className="career-hero-atmosphere" aria-hidden="true">
           <span className="career-hero-orbit career-hero-orbit-sky" />
@@ -401,16 +558,6 @@ export function Home() {
           <HeroParticleField hero={hero} paused={paused} />
         </div>
         <PageContainer>
-          <nav className="career-local-nav" aria-label="Điều hướng trong trang giới thiệu">
-            <a className="career-nav-brand" href="/" aria-label="AI CareerGuide, trang chủ"><CareerGuideMark size={36} /><strong>AI CareerGuide</strong></a>
-            <div className="career-nav-links">
-              <a href="#about">Cách chọn ngành</a>
-              <a href="#ket-qua-mau">Giao diện</a>
-              <a href="#video-demo">Demo</a>
-              <a href="#cau-hoi">FAQ</a>
-            </div>
-            <Link to="/assessment" className="career-nav-cta">Làm bài <ArrowUpRight size={15} aria-hidden="true" /></Link>
-          </nav>
           <div className="career-hero-copy">
             <p className="career-hero-brand"><Compass size={16} strokeWidth={2.2} aria-hidden="true" /> Hướng nghiệp cho học sinh THPT</p>
             <h1 id="career-hero-title" ref={heroTitle} aria-label={heroHeadline}>
@@ -444,38 +591,23 @@ export function Home() {
               <motion.h2 id="career-demo-title" variants={titleReveal}>Xem dự án hoạt động</motion.h2>
               <motion.p variants={copyReveal}>Video quay từ giao diện AI CareerGuide, đi qua bài đánh giá, gợi ý ngành và danh mục tra cứu.</motion.p>
             </div>
-            <DemoVideo />
+            <motion.div className="career-demo-frame" variants={copyReveal}>
+              <DemoVideo />
+            </motion.div>
           </Reveal>
         </section>
 
-        <section className="career-landing-section" aria-labelledby="career-reflection-title">
-          <Reveal>
-            <motion.h2 id="career-reflection-title" className="career-center-title" variants={titleReveal}>Từ gợi ý đến lựa chọn</motion.h2>
-            <div className="career-reflection-grid">
-              <article className="career-note">
-                <span className="career-note-icon"><BookOpen size={19} aria-hidden="true" /></span>
-                <h3>So sánh các ngành bạn quan tâm</h3>
-                <p>Đọc mô tả và kỹ năng liên quan để phân biệt các ngành có tên gần giống nhau.</p>
-                {majorCount !== null && <p className="career-catalog-count">{majorCount.toLocaleString("vi-VN")} ngành trong danh mục</p>}
-              </article>
-              <article className="career-note">
-                <span className="career-note-icon"><MessageCircle size={19} aria-hidden="true" /></span>
-                <h3>Hỏi Navi khi còn phân vân</h3>
-                <p>Trên trang đánh giá, bạn có thể mở Trợ lý Cố vấn AI để hỏi về nghề mình quan tâm và những kỹ năng cần tìm hiểu.</p>
-              </article>
-            </div>
-          </Reveal>
-        </section>
+        <ReflectionSection majorCount={majorCount} />
 
         <section className="career-conversion" aria-labelledby="career-start-title">
           <Reveal>
-            <div className="career-conversion-icon"><Target size={27} aria-hidden="true" /></div>
+            <motion.div className="career-conversion-icon" variants={copyReveal}><Target size={27} aria-hidden="true" /></motion.div>
             <motion.h2 id="career-start-title" variants={titleReveal}>Tìm hiểu lựa chọn của bạn</motion.h2>
             <motion.p variants={copyReveal}>Bắt đầu với bài đánh giá để nhận gợi ý theo hồ sơ của mình.</motion.p>
-            <div className="career-landing-actions">
+            <motion.div className="career-landing-actions" variants={copyReveal}>
               <Link to="/assessment" className="career-landing-button career-landing-primary">Bắt đầu đánh giá <ArrowUpRight size={17} aria-hidden="true" /></Link>
               <Link to="/majors" className="career-landing-button career-landing-secondary">Tra cứu danh mục ngành <ArrowRight size={17} aria-hidden="true" /></Link>
-            </div>
+            </motion.div>
           </Reveal>
         </section>
 
@@ -483,11 +615,11 @@ export function Home() {
           <Reveal>
             <motion.h2 id="career-faq-title" className="career-center-title" variants={titleReveal}>Câu hỏi thường gặp</motion.h2>
             <div className="career-faq-list">
-              {questions.map(({ title, text }) => (
-                <details key={title}>
+              {questions.map(({ title, text }, index) => (
+                <motion.details key={title} variants={itemReveal} custom={index}>
                   <summary>{title}<Plus size={19} aria-hidden="true" /></summary>
                   <p>{text}</p>
-                </details>
+                </motion.details>
               ))}
             </div>
           </Reveal>
