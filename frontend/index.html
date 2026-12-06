@@ -2,11 +2,13 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/career-guide-mark.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
     <meta
       name="description"
-      content="AI CareerGuide - Hệ thống hỗ trợ quyết định chọn ngành đại học giải thích được (XAI) kết hợp trắc nghiệm Holland RIASEC, năng lực học tập, 435 ngành chuẩn Bộ GD&ĐT và trợ lý AI Navi."
+      content="Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi."
     />
     <meta
       name="keywords"
@@ -22,20 +24,26 @@
     <meta property="og:url" content="https://aicareerguide.tech/" />
     <meta
       property="og:title"
-      content="AI CareerGuide — Định hướng Ngành học XAI cho Học sinh THPT Việt Nam"
+      content="AI CareerGuide — Hiểu bản thân, chọn ngành có cơ sở"
     />
     <meta
       property="og:description"
-      content="Hệ thống tư vấn hướng nghiệp giải thích được (XAI) kết hợp trắc nghiệm Holland RIASEC, năng lực học tập, 435 ngành chuẩn Bộ GD&ĐT và trợ lý AI Navi."
+      content="Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi."
     />
+    <meta property="og:image" content="https://aicareerguide.tech/brand-logo.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Logo AI CareerGuide" />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image" content="https://aicareerguide.tech/brand-logo.png" />
+    <meta name="twitter:image:alt" content="Logo AI CareerGuide" />
     <meta
       name="twitter:title"
-      content="AI CareerGuide — Định hướng Ngành học XAI cho Học sinh THPT Việt Nam"
+      content="AI CareerGuide — Hiểu bản thân, chọn ngành có cơ sở"
     />
     <meta
       name="twitter:description"
-      content="Hệ thống tư vấn hướng nghiệp giải thích được (XAI) kết hợp trắc nghiệm Holland RIASEC, năng lực học tập, 435 ngành chuẩn Bộ GD&ĐT và trợ lý AI Navi."
+      content="Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -44,17 +52,33 @@
       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>AI CareerGuide — Định hướng Ngành học XAI cho Học sinh THPT Việt Nam</title>
+    <title>AI CareerGuide — Hiểu bản thân, chọn ngành có cơ sở</title>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://aicareerguide.tech/#organization",
+            "name": "AI CareerGuide",
+            "url": "https://aicareerguide.tech/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://aicareerguide.tech/brand-logo.png",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
             "@type": "WebSite",
             "name": "AI CareerGuide",
             "alternateName": "aicareerguide.tech",
             "url": "https://aicareerguide.tech/",
-            "inLanguage": "vi"
+            "inLanguage": "vi",
+            "publisher": {
+              "@id": "https://aicareerguide.tech/#organization"
+            },
+            "description": "Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi."
           },
           {
             "@type": "WebApplication",
@@ -63,7 +87,10 @@
             "applicationCategory": "EducationalApplication",
             "operatingSystem": "Web",
             "inLanguage": "vi",
-            "description": "Hệ thống tư vấn hướng nghiệp giải thích được (XAI) kết hợp trắc nghiệm Holland RIASEC, năng lực học tập, 435 ngành chuẩn Bộ GD&ĐT và trợ lý AI Navi."
+            "description": "Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi.",
+            "publisher": {
+              "@id": "https://aicareerguide.tech/#organization"
+            }
           }
         ]
       }
@@ -74,11 +101,9 @@
     <div id="root"></div>
     <noscript>
       <main>
-        <h1>AI CareerGuide — Hệ thống Hướng nghiệp &amp; Đề xuất Ngành học XAI</h1>
+        <h1>AI CareerGuide — Hiểu bản thân, chọn ngành có cơ sở</h1>
         <p>
-          Nền tảng tư vấn chọn ngành đại học giải thích được (XAI) dành cho học sinh THPT Việt Nam:
-          trắc nghiệm sở thích Holland RIASEC, đánh giá thiên hướng nhận thức, tra cứu 435 ngành
-          chuẩn Bộ GD&amp;ĐT (Thông tư 74/2026) và trợ lý AI Navi.
+          Khám phá sở thích, phong cách tư duy và năng lực học tập. AI CareerGuide giải thích gợi ý ngành đại học, hỗ trợ so sánh ngành và trao đổi cùng trợ lý Navi.
         </p>
       </main>
     </noscript>
