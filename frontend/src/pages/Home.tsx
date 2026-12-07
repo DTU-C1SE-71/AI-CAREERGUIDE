@@ -5,7 +5,7 @@ import {
   GraduationCap, ListChecks, Menu, MessageCircle, Pause, Play, Plus, Search, Sparkles, Target, X,
 } from "lucide-react"
 import type { CSSProperties, PointerEvent, ReactNode } from "react"
-import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { CareerGuideMark } from "../components/common/CareerGuideMark"
 import { PageContainer } from "../components/layout/PageContainer"
@@ -112,6 +112,22 @@ function HeroWord({ word, start, last }: { word: string; start: number; last: bo
         ><span className="career-hero-glyph">{character}</span></span>
       ))}
     </span>
+  )
+}
+
+function FaqItem({ title, text }: { title: string; text: string }) {
+  const [open, setOpen] = useState(false)
+  const answerId = useId()
+
+  return (
+    <div className="career-faq-item" data-open={open}>
+      <button type="button" aria-expanded={open} aria-controls={answerId} onClick={() => setOpen(value => !value)}>
+        {title}<Plus size={19} aria-hidden="true" />
+      </button>
+      <div id={answerId} className="career-faq-answer" aria-hidden={!open}>
+        <div><p>{text}</p></div>
+      </div>
+    </div>
   )
 }
 
@@ -615,11 +631,8 @@ export function Home() {
           <Reveal>
             <motion.h2 id="career-faq-title" className="career-center-title" variants={titleReveal}>Câu hỏi thường gặp</motion.h2>
             <div className="career-faq-list">
-              {questions.map(({ title, text }, index) => (
-                <motion.details key={title} variants={itemReveal} custom={index}>
-                  <summary>{title}<Plus size={19} aria-hidden="true" /></summary>
-                  <p>{text}</p>
-                </motion.details>
+              {questions.map(({ title, text }) => (
+                <FaqItem key={title} title={title} text={text} />
               ))}
             </div>
           </Reveal>
