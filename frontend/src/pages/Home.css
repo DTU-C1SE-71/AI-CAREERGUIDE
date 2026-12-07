@@ -744,7 +744,7 @@
   border-radius: 1rem;
 }
 .career-faq summary::-webkit-details-marker { display: none; }
-.career-faq summary svg { flex: none; color: #0369a1; transition: transform .35s ease; }
+.career-faq summary svg { flex: none; color: #0369a1; transition: transform .2s ease-out; }
 .career-faq details[open] summary svg { transform: rotate(45deg); }
 .career-faq details > p { padding: 0 1rem 1rem; color: var(--landing-muted); font-size: .9rem; }
 
@@ -753,7 +753,7 @@
     interpolate-size: allow-keywords;
     height: 0;
     overflow: clip;
-    transition: height .5s ease, content-visibility .5s allow-discrete;
+    transition: height .2s ease-out, content-visibility .2s allow-discrete;
   }
   .career-faq details[open]::details-content { height: auto; }
 }
